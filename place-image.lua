@@ -1385,6 +1385,36 @@ function Image(img)
     -- **************************************************************************************************
     -- Prep values for constructing output
 
+    -- Was width actually given by the author (as opposed to falling back to the "50%" default)?
+    local width_specified =
+        image_params["width"][this_i] ~=
+            nil or
+            image_params["width"][global_i] ~=
+            nil
+    local height_specified =
+        getParam("height")
+
+    -- If width not specified but height was, derive width from height and intrinsic ratio to preserve aspect
+    -- (must happen BEFORE reading "width" below, since getParam("width") always returns the "50%" default otherwise)
+    if not width_specified and
+        height_specified and
+        height_specified ~= "" and
+        img_ratio and img_ratio > 0 then
+        local height_in_for_width,
+            herr =
+            dimToInches(
+                height_specified)
+        if #herr == 0 and
+            height_in_for_width and
+            height_in_for_width > 0 then
+            image_params["width"][this_i] =
+                string.format(
+                    "%.4fin",
+                    height_in_for_width /
+                        img_ratio) -- ratio = height/width, so width = height/ratio
+        end
+    end
+
     width_in, err =
         dimToInches(
             getParam("width")) -- Get image width in inches
@@ -1398,8 +1428,6 @@ function Image(img)
     end
 
     -- If height not specified, derive it from width and intrinsic ratio to preserve aspect
-    local height_specified =
-        getParam("height")
     if (not height_specified or
         height_specified == "") and
         width_in and img_ratio and
@@ -1426,6 +1454,25 @@ function Image(img)
                 string.format(
                     "%.4fin",
                     derived_height_in)})
+        img.attributes = attrs
+    elseif width_specified == false and
+        height_specified and
+        height_specified ~= "" and
+        width_in then
+        -- Width was derived from height above; ensure pandoc's own attributes carry the derived width too
+        local attrs = {}
+        for _, pair in ipairs(
+            img.attributes) do
+            if pair[1] ~= "width" then
+                table.insert(attrs,
+                    pair)
+            end
+        end
+        table.insert(attrs,
+            {"width",
+                string.format(
+                    "%.4fin",
+                    width_in)})
         img.attributes = attrs
     end
 
