@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  8 DEC 2026 15:08
+This is pdfTeX, Version 3.14159265-2.6-1.40.21 (TeX Live 2020) (preloaded format=pdflatex 2020.4.7)  8 DEC 2026 15:31
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1538,9 +1538,9 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/m/it' will be
-(Font)              scaled to size 10.95pt on input line 14.
+(Font)              scaled to size 10.95pt on input line 9.
 LaTeX Font Info:    Trying to load font information for T1+SourceCodePro-TLF on
- input line 41.
+ input line 36.
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/sourcecodepro/T1SourceCodePro-TLF
 .fd
@@ -1548,7 +1548,7 @@ File: T1SourceCodePro-TLF.fd 2018/02/18 (autoinst) Font definitions for T1/Sour
 ceCodePro-TLF.
 )
 LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/it' will be
-(Font)              scaled to size 10.95pt on input line 41.
+(Font)              scaled to size 10.95pt on input line 36.
 )
 \tf@toc=\write5
 \openout5 = `README-master.toc'.
@@ -1575,10 +1575,8 @@ File: ./images-md/examples.png Graphic file (type png)
 <use ./images-md/examples.png>
 Package pdftex.def Info: ./images-md/examples.png  used on input line 440.
 (pdftex.def)             Requested size: 452.96796pt x 199.83484pt.
-LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/b/n' will be
-(Font)              scaled to size 12.0pt on input line 454.
 LaTeX Font Info:    Trying to load font information for TS1+SourceSansPro-LF on
- input line 459.
+ input line 453.
 
 (/usr/local/texlive/2020/texmf-dist/tex/latex/sourcesanspro/TS1SourceSansPro-LF
 .fd
@@ -1586,236 +1584,235 @@ File: TS1SourceSansPro-LF.fd 2016/12/03 (autoinst) Font definitions for TS1/Sou
 rceSansPro-LF.
 )
 LaTeX Font Info:    Font shape `TS1/SourceSansPro-LF/m/n' will be
-(Font)              scaled to size 10.95pt on input line 459.
+(Font)              scaled to size 10.95pt on input line 453.
 LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/n' will be
-(Font)              scaled to size 10.95pt on input line 460.
+(Font)              scaled to size 10.95pt on input line 471.
 [2 <./images-md/examples.png>]
-LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/m/n' will be
-(Font)              scaled to size 10.0pt on input line 515.
-LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/n' will be
-(Font)              scaled to size 10.0pt on input line 515.
-LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/n' will be
-(Font)              scaled to size 6.0pt on input line 522.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 522.
-LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/m/n' will be
-(Font)              scaled to size 6.0pt on input line 522.
-LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/b/n' will be
-(Font)              scaled to size 10.0pt on input line 534.
-[3]
-LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/it' will be
-(Font)              scaled to size 10.0pt on input line 559.
-[4]
-Underfull \hbox (badness 10000) in paragraph at lines 664--667
+LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/b/n' will be
+(Font)              scaled to size 12.0pt on input line 492.
+
+Underfull \hbox (badness 10000) in paragraph at lines 497--500
 
  []
 
 
-Underfull \hbox (badness 2970) in paragraph at lines 680--684
+Underfull \hbox (badness 2970) in paragraph at lines 513--517
 []\T1/SourceSansPro-LF/m/n/10.95 (+20) h_padding, v_padding -- Padding be-tween
  im-age, cap-tion and sur-round-ing text, e.g.,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 680--684
+Underfull \hbox (badness 10000) in paragraph at lines 513--517
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 695--699
-
- []
-
-[5]
-Underfull \hbox (badness 10000) in paragraph at lines 699--702
+Underfull \hbox (badness 10000) in paragraph at lines 528--532
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 702--708
+Underfull \hbox (badness 10000) in paragraph at lines 532--535
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 717--723
+Underfull \hbox (badness 10000) in paragraph at lines 535--541
 
  []
 
-[6]
-Overfull \hbox (2.13406pt too wide) in paragraph at lines 777--781
+
+Underfull \hbox (badness 10000) in paragraph at lines 550--556
+
+ []
+
+[3]
+Overfull \hbox (2.13406pt too wide) in paragraph at lines 610--614
 []\T1/SourceSansPro-LF/m/n/10.95 (-20) close_frame -- In-serts stretch-able ver
 -ti-cal space af-ter a legacy im-age, e.g. [][][][][][] 
  []
 
 
-Overfull \hbox (60.2848pt too wide) in paragraph at lines 787--791
+Overfull \hbox (60.2848pt too wide) in paragraph at lines 620--624
 []\T1/SourceSansPro-LF/m/n/10.95 (-20) pdf_anchor_strict -- Se-lects strict ver
 -sus mov-able legacy float an-chor-ing, e.g. [][][][][][] 
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 818--820
+[4]
+Underfull \hbox (badness 10000) in paragraph at lines 651--653
 
  []
 
 LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/b/it' will be
-(Font)              scaled to size 10.95pt on input line 822.
+(Font)              scaled to size 10.95pt on input line 655.
 
-Underfull \hbox (badness 10000) in paragraph at lines 828--830
+Underfull \hbox (badness 10000) in paragraph at lines 661--663
+
+ []
+
+LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/m/n' will be
+(Font)              scaled to size 10.0pt on input line 668.
+LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/n' will be
+(Font)              scaled to size 10.0pt on input line 668.
+LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/b/n' will be
+(Font)              scaled to size 10.0pt on input line 669.
+[5]
+Underfull \hbox (badness 10000) in paragraph at lines 692--694
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 727--729
+
+ []
+
+LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/b/it' will be
+(Font)              scaled to size 12.0pt on input line 734.
+
+Underfull \hbox (badness 10000) in paragraph at lines 740--741
+
+ []
+
+[6]
+Underfull \hbox (badness 10000) in paragraph at lines 752--753
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 760--762
+
+ []
+
+Package mdframed Info: mdframed works in twoside mode on input line 766.
+Package mdframed Info: mdframed works in twoside mode on input line 774.
+
+Underfull \hbox (badness 10000) in paragraph at lines 808--811
 
  []
 
 [7]
-Underfull \hbox (badness 10000) in paragraph at lines 859--861
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 894--896
-
- []
-
-[8]
-LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/b/it' will be
-(Font)              scaled to size 12.0pt on input line 901.
-
-Underfull \hbox (badness 10000) in paragraph at lines 907--908
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 919--920
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 927--929
-
- []
-
-Package mdframed Info: mdframed works in twoside mode on input line 933.
-Package mdframed Info: mdframed works in twoside mode on input line 941.
-[9]
-Underfull \hbox (badness 10000) in paragraph at lines 975--978
-
- []
-
-
-Overfull \hbox (3.40631pt too wide) in paragraph at lines 1063--1063
+Overfull \hbox (3.40631pt too wide) in paragraph at lines 896--896
 []|\T1/SourceSansPro-LF/m/n/10.95 (-20) pdf_anchor_strict|  
  []
 
-[10] [11]
-Overfull \hbox (5.0937pt too wide) in paragraph at lines 1096--1096
+[8] [9]
+Overfull \hbox (5.0937pt too wide) in paragraph at lines 929--929
 []|\T1/SourceSansPro-LF/m/n/10.95 (-20) pdf_image_layout|  
  []
 
 
-Overfull \hbox (11.84956pt too wide) in paragraph at lines 1097--1097
+Overfull \hbox (11.84956pt too wide) in paragraph at lines 930--930
 []|\T1/SourceSansPro-LF/m/n/10.95 (-20) coordinated|  
  []
 
 
-Overfull \hbox (14.23497pt too wide) in paragraph at lines 1099--1099
+Overfull \hbox (14.23497pt too wide) in paragraph at lines 932--932
 []|\T1/SourceSansPro-LF/m/n/10.95 (-20) flowing_inline_code|  
  []
 
-[12]
-Overfull \hbox (6.93149pt too wide) in paragraph at lines 1163--1163
+[10]
+Overfull \hbox (6.93149pt too wide) in paragraph at lines 996--996
 []\T1/SourceCodePro-TLF/m/n/10.95 geometry: "left=1in, right=1in, top=.75in, bo
 ttom=.75in, footskip=1cm"[] 
  []
 
-[13]
-<./images-md/files-organization.png, id=178, 1802.735pt x 375.4025pt>
+<./images-md/files-organization.png, id=162, 1802.735pt x 375.4025pt>
 File: ./images-md/files-organization.png Graphic file (type png)
 <use ./images-md/files-organization.png>
 Package pdftex.def Info: ./images-md/files-organization.png  used on input line
- 1179.
+ 1012.
 (pdftex.def)             Requested size: 271.78352pt x 56.59435pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 1179--1179
+Underfull \hbox (badness 10000) in paragraph at lines 1012--1012
 []$[]$$[]$$[]$
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 1188--1191
+[11 <./images-md/files-organization.png (PNG copy)>]
+Underfull \hbox (badness 10000) in paragraph at lines 1021--1024
 
  []
 
-[14 <./images-md/files-organization.png (PNG copy)>]
-<./images-md/happy-face-doc.png, id=185, 626.34pt x 801.99625pt>
+[12]
+<./images-md/happy-face-doc.png, id=174, 626.34pt x 801.99625pt>
 File: ./images-md/happy-face-doc.png Graphic file (type png)
 <use ./images-md/happy-face-doc.png>
-Package pdftex.def Info: ./images-md/happy-face-doc.png  used on input line 125
-9.
+Package pdftex.def Info: ./images-md/happy-face-doc.png  used on input line 109
+2.
 (pdftex.def)             Requested size: 158.54153pt x 203.00725pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 1259--1259
+Underfull \hbox (badness 10000) in paragraph at lines 1092--1092
 []$[]$$[]$$[]$
  []
 
-[15]
 File: ./images-md/happy-face-doc.png Graphic file (type png)
 <use ./images-md/happy-face-doc.png>
-Package pdftex.def Info: ./images-md/happy-face-doc.png  used on input line 127
-5.
+Package pdftex.def Info: ./images-md/happy-face-doc.png  used on input line 110
+8.
 (pdftex.def)             Requested size: 158.54153pt x 203.00725pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 1275--1275
+Underfull \hbox (badness 10000) in paragraph at lines 1108--1108
 []$[]$$[]$$[]$
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1293--1295
+Underfull \hbox (badness 10000) in paragraph at lines 1126--1128
 
  []
 
-[16 <./images-md/happy-face-doc.png (PNG copy)>]
-Overfull \hbox (23.52936pt too wide) in paragraph at lines 1403--1410
+[13 <./images-md/happy-face-doc.png (PNG copy)>] [14]
+Overfull \hbox (23.52936pt too wide) in paragraph at lines 1236--1243
 \T1/SourceSansPro-LF/m/n/10.95 (-20) . In the HOA ap-pli-ca-tion, the sep-a-rat
 e head-ing fil-ter rec-og-nizes the in-ter-nal [][][][][][] 
  []
 
-[17]
-Underfull \hbox (badness 10000) in paragraph at lines 1453--1454
+LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/n' will be
+(Font)              scaled to size 6.0pt on input line 1264.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 1264.
+LaTeX Font Info:    Font shape `T1/SourceSansPro-LF/m/n' will be
+(Font)              scaled to size 6.0pt on input line 1264.
+
+Underfull \hbox (badness 10000) in paragraph at lines 1286--1287
 
  []
 
-[18]
+[15]
 LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/b/it' will be
-(Font)              scaled to size 10.95pt on input line 1491.
+(Font)              scaled to size 10.95pt on input line 1324.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\leavevmode@ifvmode' on input line 1491.
+(hyperref)                removing `\leavevmode@ifvmode' on input line 1324.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                \kern 1.82538pt
-(hyperref)                removed on input line 1491.
+(hyperref)                removed on input line 1324.
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1501--1503
+Underfull \hbox (badness 10000) in paragraph at lines 1334--1336
 
  []
 
 
-Overfull \hbox (6.3615pt too wide) in paragraph at lines 1510--1512
+Overfull \hbox (6.3615pt too wide) in paragraph at lines 1343--1345
 [][][][][][][] 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1510--1512
+Underfull \hbox (badness 10000) in paragraph at lines 1343--1345
 
  []
 
-[19]
-Package atveryend Info: Empty hook `BeforeClearDocument' on input line 1523.
-Package atveryend Info: Empty hook `AfterLastShipout' on input line 1523.
+[16] [17]
+LaTeX Font Info:    Font shape `T1/SourceCodePro-TLF/m/it' will be
+(Font)              scaled to size 10.0pt on input line 1469.
+[18] [19]
+Package atveryend Info: Empty hook `BeforeClearDocument' on input line 1525.
+Package atveryend Info: Empty hook `AfterLastShipout' on input line 1525.
 (./README-master.aux)
-Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 1523.
-Package atveryend Info: Empty hook `AtEndAfterFileList' on input line 1523.
-Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 1523.
+Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 1525.
+Package atveryend Info: Empty hook `AtEndAfterFileList' on input line 1525.
+Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 1525.
  )
 (\end occurred inside a group at level 1)
 
@@ -1824,15 +1821,15 @@ Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 1523.
 Here is how much of TeX's memory you used:
  36698 strings out of 480608
  730059 string characters out of 5903631
- 1169998 words of memory out of 5000000
+ 1173998 words of memory out of 5000000
  51749 multiletter control sequences out of 15000+600000
  685695 words of font info for 158 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 64i,20n,85p,10136b,18310s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 64i,21n,85p,10136b,18310s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/sourcecodep
-ro/a_lutrty.enc}{/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/sourcesansp
-ro/a_5tbsmu.enc}{/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/lm/lm-maths
+ro/a_lutrty.enc}{/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/lm/lm-maths
 y.enc}{/usr/local/texlive/2020/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{/us
+r/local/texlive/2020/texmf-dist/fonts/enc/dvips/sourcesanspro/a_5tbsmu.enc}{/us
 r/local/texlive/2020/texmf-dist/fonts/enc/dvips/sourcesanspro/a_sd7igg.enc}{/us
 r/local/texlive/2020/texmf-dist/fonts/enc/dvips/sourcesanspro/a_ggs4wk.enc}</us
 r/local/texlive/2020/texmf-dist/fonts/type1/adobe/sourcecodepro/SourceCodePro-B
@@ -1846,7 +1843,7 @@ local/texlive/2020/texmf-dist/fonts/type1/adobe/sourcesanspro/SourceSansPro-It.
 pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/adobe/sourcesanspro/SourceS
 ansPro-Regular.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/lm/lm
 mi6.pfb></usr/local/texlive/2020/texmf-dist/fonts/type1/public/lm/lmsy6.pfb>
-Output written on README-master.pdf (20 pages, 797961 bytes).
+Output written on README-master.pdf (20 pages, 797378 bytes).
 PDF statistics:
  383 PDF objects out of 1000 (max. 8388607)
  340 compressed objects within 4 object streams

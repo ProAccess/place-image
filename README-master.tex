@@ -439,173 +439,6 @@ illustrate the results; substitute your own images when trying them.
 
 \begin{center}\begin{minipage}{1.0\linewidth}\hypertarget{fig_1}{}\includegraphics[width=1.0\linewidth, center]{./images-md/examples.png}\end{minipage}\end{center}\vspace{0.15in}
 
-\section{What's new in the 2026
-filter}\label{whats-new-in-the-2026-filter}
-
-The 2026 version preserves the original image/caption placement
-capabilities and adds several practical enhancements for SVG workflows,
-theming, and metadata handling.
-
-Existing image/caption syntax remains familiar. The December update also
-changes the default PDF layout for eligible text-wrapped images; see
-\hyperref[coordinated-pdf-layout]{Coordinated PDF layout} before
-migrating a document with manual wrap adjustments.
-
-\subsection{New highlights}\label{new-highlights}
-
-\begin{itemize}
-\tightlist
-\item
-  SVG-specific styling directives:
-  \colorbox{light-gray}{\texttt{fill}}\newline
-  , \colorbox{light-gray}{\texttt{stroke\_color}}\newline
-  , and \colorbox{light-gray}{\texttt{stroke\_width}}\newline
-  .
-\item
-  New \colorbox{light-gray}{\texttt{height}}\newline
-  parameter for images, with automatic height derivation from width when
-  omitted.
-\item
-  Accent theming via YAML
-  (\colorbox{light-gray}{\texttt{accent\_color}}\newline
-  or \colorbox{light-gray}{\texttt{accent\_palette}}\newline
-  ) for consistent SVG color tokens.
-\item
-  More robust \colorbox{light-gray}{\texttt{imageplacement}}\newline
-  YAML parsing, including key/value object format.
-\item
-  Inline icon mode via image class
-  \colorbox{light-gray}{\texttt{.inline-icon}}\newline
-  .
-\item
-  Improved debug control via metadata
-  (\colorbox{light-gray}{\texttt{debug}}\newline
-  , \colorbox{light-gray}{\texttt{verbose}}\newline
-  ), environment (\colorbox{light-gray}{\texttt{DEBUG}}\newline
-  , \colorbox{light-gray}{\texttt{VERBOSE}}\newline
-  ), and Pandoc verbosity.
-\item
-  Coordinated PDF layout that measures images and captions, reserves
-  room for preceding headings, and closes wraps before incompatible
-  blocks.
-\item
-  Native image identifiers for cross-references, including unique Word
-  bookmark identifiers.
-\item
-  SVG-to-PNG conversion for PDF even when no recoloring is requested,
-  and content-sensitive generated filenames.
-\item
-  Recovery from unambiguous filename-case differences where
-  directory-listing support is available.
-\item
-  Preserved fenced code blocks and optional flowing inline code for
-  PDF/LaTeX.
-\end{itemize}
-
-The net effect: less repetitive hand-tuning, easier color consistency,
-and fewer ``why is this one image being weird?'' episodes.
-
-\subsection{Quick examples for the new
-features}\label{quick-examples-for-the-new-features}
-
-The snippets below are intended to be copy/paste-friendly so you can
-test each feature quickly in your own document.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\AlertTok{![County map](./images{-}md/county{-}map.svg)}\NormalTok{\{width=48\% fill=\#1e3a5f\}}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\AlertTok{![Boundary](./images{-}md/boundary.svg)}\NormalTok{\{width=52\% fill=accent{-}light stroke\_color=accent{-}dark stroke\_width=1.2\}}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{Board vote }\AlertTok{![](./images{-}md/check.svg)}\NormalTok{\{.inline{-}icon width=0.18in fill=accent{-}dark\} passed unanimously.}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{accent\_color}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#1e3a5f"}
-\end{Highlighting}
-\end{Shaded}
-
-or
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\FunctionTok{accent\_palette}\KeywordTok{:}
-\AttributeTok{  }\FunctionTok{accent}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#1e3a5f"}
-\AttributeTok{  }\FunctionTok{accent{-}medium}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#2b527f"}
-\AttributeTok{  }\FunctionTok{accent{-}light}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#4f7399"}
-\AttributeTok{  }\FunctionTok{accent{-}lighter}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#7390b0"}
-\AttributeTok{  }\FunctionTok{accent{-}dark}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#17304e"}
-\AttributeTok{  }\FunctionTok{accent{-}darker}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#12263f"}
-\end{Highlighting}
-\end{Shaded}
-
-\subsection{Linking to an image}\label{linking-to-an-image}
-
-Give an image a unique Pandoc identifier, then link to it from the
-document:
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{See the }\CommentTok{[}\OtherTok{elections packet}\CommentTok{](\#elections{-}packet)}\NormalTok{.}
-
-\AlertTok{![Elections packet](./images{-}md/elections.jpg)}\NormalTok{\{\#elections{-}packet width=75\%\}}
-\end{Highlighting}
-\end{Shaded}
-
-Native identifiers are preferred over the older
-\colorbox{light-gray}{\texttt{label\{name\}}}\newline
-notation embedded in captions. The filter uses the identifier for image
-targets, including Word bookmarks and Markdown/GFM anchors.
-
-\subsection{SVG colors and conversion}\label{svg-colors-and-conversion}
-
-An explicit \colorbox{light-gray}{\texttt{accent\_palette}}\newline
-can override selected shades; unspecified shades are derived from its
-\colorbox{light-gray}{\texttt{accent}}\newline
-color, or from \colorbox{light-gray}{\texttt{accent\_color}}\newline
-when no palette base is supplied. Supported shade names include
-\colorbox{light-gray}{\texttt{accent-medium}}\newline
-, \colorbox{light-gray}{\texttt{accent-light}}\newline
-, \colorbox{light-gray}{\texttt{accent-lighter}}\newline
-, \colorbox{light-gray}{\texttt{accent-lightest}}\newline
-, \colorbox{light-gray}{\texttt{accent-dark}}\newline
-, \colorbox{light-gray}{\texttt{accent-darker}}\newline
-, and \colorbox{light-gray}{\texttt{accent-darkest}}\newline
-.
-
-For \colorbox{light-gray}{\texttt{fill}}\newline
-, use a supported accent token or a three- or six-digit hex color.
-Invalid fill colors produce an error rather than silently using the base
-accent. A fill-only recoloring tints the artwork while retaining
-transparency; adding
-\colorbox{light-gray}{\texttt{stroke\_color}}\newline
-uses the filter's fill/stroke styling path.
-
-For PDF/LaTeX, SVG images are converted to PNG, whether or not a
-\colorbox{light-gray}{\texttt{fill}}\newline
-option is present. Install
-\colorbox{light-gray}{\texttt{rsvg-convert}}\newline
-(librsvg), or ImageMagick's
-\colorbox{light-gray}{\texttt{convert}}\newline
-as a fallback. Conversion failure is reported explicitly. Generated
-filenames include source content where applicable so that editing an SVG
-does not reuse an obsolete conversion.
-
-Use the exact spelling and letter case of image filenames. When an exact
-local path cannot be found, the filter can recover a uniquely matching
-case variant and writes a diagnostic note. This fallback requires
-Pandoc's directory-listing API; ambiguous matches are not guessed.
-
 \section{Document formats supported}\label{document-formats-supported}
 
 It is assumed you already have installed Pandoc. If not, information is
@@ -1513,6 +1346,175 @@ with the position parameter like this:
 The \colorbox{light-gray}{\texttt{prefix}}\newline
 modifier can be a powerful means of adjusting images that appear
 problematic in pdf (or other) formats.
+
+\newpage
+
+\section{What's new in the 2026
+filter}\label{whats-new-in-the-2026-filter}
+
+The 2026 version preserves the original image/caption placement
+capabilities and adds several practical enhancements for SVG workflows,
+theming, and metadata handling.
+
+Existing image/caption syntax remains familiar. The December update also
+changes the default PDF layout for eligible text-wrapped images; see
+\hyperref[coordinated-pdf-layout]{Coordinated PDF layout} before
+migrating a document with manual wrap adjustments.
+
+\subsection{New highlights}\label{new-highlights}
+
+\begin{itemize}
+\tightlist
+\item
+  SVG-specific styling directives:
+  \colorbox{light-gray}{\texttt{fill}}\newline
+  , \colorbox{light-gray}{\texttt{stroke\_color}}\newline
+  , and \colorbox{light-gray}{\texttt{stroke\_width}}\newline
+  .
+\item
+  New \colorbox{light-gray}{\texttt{height}}\newline
+  parameter for images, with automatic height derivation from width when
+  omitted.
+\item
+  Accent theming via YAML
+  (\colorbox{light-gray}{\texttt{accent\_color}}\newline
+  or \colorbox{light-gray}{\texttt{accent\_palette}}\newline
+  ) for consistent SVG color tokens.
+\item
+  More robust \colorbox{light-gray}{\texttt{imageplacement}}\newline
+  YAML parsing, including key/value object format.
+\item
+  Inline icon mode via image class
+  \colorbox{light-gray}{\texttt{.inline-icon}}\newline
+  .
+\item
+  Improved debug control via metadata
+  (\colorbox{light-gray}{\texttt{debug}}\newline
+  , \colorbox{light-gray}{\texttt{verbose}}\newline
+  ), environment (\colorbox{light-gray}{\texttt{DEBUG}}\newline
+  , \colorbox{light-gray}{\texttt{VERBOSE}}\newline
+  ), and Pandoc verbosity.
+\item
+  Coordinated PDF layout that measures images and captions, reserves
+  room for preceding headings, and closes wraps before incompatible
+  blocks.
+\item
+  Native image identifiers for cross-references, including unique Word
+  bookmark identifiers.
+\item
+  SVG-to-PNG conversion for PDF even when no recoloring is requested,
+  and content-sensitive generated filenames.
+\item
+  Recovery from unambiguous filename-case differences where
+  directory-listing support is available.
+\item
+  Preserved fenced code blocks and optional flowing inline code for
+  PDF/LaTeX.
+\end{itemize}
+
+The net effect: less repetitive hand-tuning, easier color consistency,
+and fewer ``why is this one image being weird?'' episodes.
+
+\subsection{Quick examples for the new
+features}\label{quick-examples-for-the-new-features}
+
+The snippets below are intended to be copy/paste-friendly so you can
+test each feature quickly in your own document.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AlertTok{![County map](./images{-}md/county{-}map.svg)}\NormalTok{\{width=48\% fill=\#1e3a5f\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AlertTok{![Boundary](./images{-}md/boundary.svg)}\NormalTok{\{width=52\% fill=accent{-}light stroke\_color=accent{-}dark stroke\_width=1.2\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Board vote }\AlertTok{![](./images{-}md/check.svg)}\NormalTok{\{.inline{-}icon width=0.18in fill=accent{-}dark\} passed unanimously.}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{accent\_color}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#1e3a5f"}
+\end{Highlighting}
+\end{Shaded}
+
+or
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{accent\_palette}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{accent}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#1e3a5f"}
+\AttributeTok{  }\FunctionTok{accent{-}medium}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#2b527f"}
+\AttributeTok{  }\FunctionTok{accent{-}light}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#4f7399"}
+\AttributeTok{  }\FunctionTok{accent{-}lighter}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#7390b0"}
+\AttributeTok{  }\FunctionTok{accent{-}dark}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#17304e"}
+\AttributeTok{  }\FunctionTok{accent{-}darker}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#12263f"}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Linking to an image}\label{linking-to-an-image}
+
+Give an image a unique Pandoc identifier, then link to it from the
+document:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{See the }\CommentTok{[}\OtherTok{elections packet}\CommentTok{](\#elections{-}packet)}\NormalTok{.}
+
+\AlertTok{![Elections packet](./images{-}md/elections.jpg)}\NormalTok{\{\#elections{-}packet width=75\%\}}
+\end{Highlighting}
+\end{Shaded}
+
+Native identifiers are preferred over the older
+\colorbox{light-gray}{\texttt{label\{name\}}}\newline
+notation embedded in captions. The filter uses the identifier for image
+targets, including Word bookmarks and Markdown/GFM anchors.
+
+\subsection{SVG colors and conversion}\label{svg-colors-and-conversion}
+
+An explicit \colorbox{light-gray}{\texttt{accent\_palette}}\newline
+can override selected shades; unspecified shades are derived from its
+\colorbox{light-gray}{\texttt{accent}}\newline
+color, or from \colorbox{light-gray}{\texttt{accent\_color}}\newline
+when no palette base is supplied. Supported shade names include
+\colorbox{light-gray}{\texttt{accent-medium}}\newline
+, \colorbox{light-gray}{\texttt{accent-light}}\newline
+, \colorbox{light-gray}{\texttt{accent-lighter}}\newline
+, \colorbox{light-gray}{\texttt{accent-lightest}}\newline
+, \colorbox{light-gray}{\texttt{accent-dark}}\newline
+, \colorbox{light-gray}{\texttt{accent-darker}}\newline
+, and \colorbox{light-gray}{\texttt{accent-darkest}}\newline
+.
+
+For \colorbox{light-gray}{\texttt{fill}}\newline
+, use a supported accent token or a three- or six-digit hex color.
+Invalid fill colors produce an error rather than silently using the base
+accent. A fill-only recoloring tints the artwork while retaining
+transparency; adding
+\colorbox{light-gray}{\texttt{stroke\_color}}\newline
+uses the filter's fill/stroke styling path.
+
+For PDF/LaTeX, SVG images are converted to PNG, whether or not a
+\colorbox{light-gray}{\texttt{fill}}\newline
+option is present. Install
+\colorbox{light-gray}{\texttt{rsvg-convert}}\newline
+(librsvg), or ImageMagick's
+\colorbox{light-gray}{\texttt{convert}}\newline
+as a fallback. Conversion failure is reported explicitly. Generated
+filenames include source content where applicable so that editing an SVG
+does not reuse an obsolete conversion.
+
+Use the exact spelling and letter case of image filenames. When an exact
+local path cannot be found, the filter can recover a uniquely matching
+case variant and writes a diagnostic note. This fallback requires
+Pandoc's directory-listing API; ambiguous matches are not guessed.
 
 \paragraph{I hope you find some of this useful. I welcome any
 corrections, feedback and

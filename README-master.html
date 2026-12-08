@@ -138,115 +138,6 @@ captions</div></p>
           <p><div id='fig_1' style='margin-right:auto; margin-left:auto; padding: 14.4px 0px 14.4px 0px ; width:100%; '><img src='images-md/examples.png' width='100%'/></div>
           </p>
           </div>
-          <div id="whats-new-in-the-2026-filter" class="section level1">
-          <h1>What’s new in the 2026 filter</h1>
-          <p>The 2026 version preserves the original image/caption
-          placement capabilities and adds several practical enhancements
-          for SVG workflows, theming, and metadata handling.</p>
-          <p>Existing image/caption syntax remains familiar. The
-          December update also changes the default PDF layout for
-          eligible text-wrapped images; see <a
-          href="#coordinated-pdf-layout">Coordinated PDF layout</a>
-          before migrating a document with manual wrap adjustments.</p>
-          <div id="new-highlights" class="section level2">
-          <h2>New highlights</h2>
-          <ul>
-          <li>SVG-specific styling directives: <code>fill</code>,
-          <code>stroke_color</code>, and <code>stroke_width</code>.</li>
-          <li>New <code>height</code> parameter for images, with
-          automatic height derivation from width when omitted.</li>
-          <li>Accent theming via YAML (<code>accent_color</code> or
-          <code>accent_palette</code>) for consistent SVG color
-          tokens.</li>
-          <li>More robust <code>imageplacement</code> YAML parsing,
-          including key/value object format.</li>
-          <li>Inline icon mode via image class
-          <code>.inline-icon</code>.</li>
-          <li>Improved debug control via metadata (<code>debug</code>,
-          <code>verbose</code>), environment (<code>DEBUG</code>,
-          <code>VERBOSE</code>), and Pandoc verbosity.</li>
-          <li>Coordinated PDF layout that measures images and captions,
-          reserves room for preceding headings, and closes wraps before
-          incompatible blocks.</li>
-          <li>Native image identifiers for cross-references, including
-          unique Word bookmark identifiers.</li>
-          <li>SVG-to-PNG conversion for PDF even when no recoloring is
-          requested, and content-sensitive generated filenames.</li>
-          <li>Recovery from unambiguous filename-case differences where
-          directory-listing support is available.</li>
-          <li>Preserved fenced code blocks and optional flowing inline
-          code for PDF/LaTeX.</li>
-          </ul>
-          <p>The net effect: less repetitive hand-tuning, easier color
-          consistency, and fewer “why is this one image being weird?”
-          episodes.</p>
-          </div>
-          <div id="quick-examples-for-the-new-features"
-          class="section level2">
-          <h2>Quick examples for the new features</h2>
-          <p>The snippets below are intended to be copy/paste-friendly
-          so you can test each feature quickly in your own document.</p>
-          <div class="sourceCode" id="cb1"><pre
-          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="al">![County map](./images-md/county-map.svg)</span>{width=48% fill=#1e3a5f}</span></code></pre></div>
-          <div class="sourceCode" id="cb2"><pre
-          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="al">![Boundary](./images-md/boundary.svg)</span>{width=52% fill=accent-light stroke_color=accent-dark stroke_width=1.2}</span></code></pre></div>
-          <div class="sourceCode" id="cb3"><pre
-          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>Board vote <span class="al">![](./images-md/check.svg)</span>{.inline-icon width=0.18in fill=accent-dark} passed unanimously.</span></code></pre></div>
-          <div class="sourceCode" id="cb4"><pre
-          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">accent_color</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#1e3a5f&quot;</span></span></code></pre></div>
-          <p>or</p>
-          <div class="sourceCode" id="cb5"><pre
-          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">accent_palette</span><span class="kw">:</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="at">  </span><span class="fu">accent</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#1e3a5f&quot;</span></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-medium</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#2b527f&quot;</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-light</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#4f7399&quot;</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-lighter</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#7390b0&quot;</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-dark</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#17304e&quot;</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-darker</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#12263f&quot;</span></span></code></pre></div>
-          </div>
-          <div id="linking-to-an-image" class="section level2">
-          <h2>Linking to an image</h2>
-          <p>Give an image a unique Pandoc identifier, then link to it
-          from the document:</p>
-          <div class="sourceCode" id="cb6"><pre
-          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>See the <span class="co">[</span><span class="ot">elections packet</span><span class="co">](#elections-packet)</span>.</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="al">![Elections packet](./images-md/elections.jpg)</span>{#elections-packet width=75%}</span></code></pre></div>
-          <p>Native identifiers are preferred over the older
-          <code>label{name}</code> notation embedded in captions. The
-          filter uses the identifier for image targets, including Word
-          bookmarks and Markdown/GFM anchors.</p>
-          </div>
-          <div id="svg-colors-and-conversion" class="section level2">
-          <h2>SVG colors and conversion</h2>
-          <p>An explicit <code>accent_palette</code> can override
-          selected shades; unspecified shades are derived from its
-          <code>accent</code> color, or from <code>accent_color</code>
-          when no palette base is supplied. Supported shade names
-          include <code>accent-medium</code>, <code>accent-light</code>,
-          <code>accent-lighter</code>, <code>accent-lightest</code>,
-          <code>accent-dark</code>, <code>accent-darker</code>, and
-          <code>accent-darkest</code>.</p>
-          <p>For <code>fill</code>, use a supported accent token or a
-          three- or six-digit hex color. Invalid fill colors produce an
-          error rather than silently using the base accent. A fill-only
-          recoloring tints the artwork while retaining transparency;
-          adding <code>stroke_color</code> uses the filter’s fill/stroke
-          styling path.</p>
-          <p>For PDF/LaTeX, SVG images are converted to PNG, whether or
-          not a <code>fill</code> option is present. Install
-          <code>rsvg-convert</code> (librsvg), or ImageMagick’s
-          <code>convert</code> as a fallback. Conversion failure is
-          reported explicitly. Generated filenames include source
-          content where applicable so that editing an SVG does not reuse
-          an obsolete conversion.</p>
-          <p>Use the exact spelling and letter case of image filenames.
-          When an exact local path cannot be found, the filter can
-          recover a uniquely matching case variant and writes a
-          diagnostic note. This fallback requires Pandoc’s
-          directory-listing API; ambiguous matches are not guessed.</p>
-          </div>
-          </div>
           <div id="document-formats-supported" class="section level1">
           <h1>Document formats supported</h1>
           <p>It is assumed you already have installed Pandoc. If not,
@@ -404,13 +295,13 @@ captions</div></p>
           <p><code>imageplacement: width=45%, cap_label="My Figure", cap_position=above</code></p>
           <p>In the 2026 filter, you may also use YAML object form,
           which is often easier to maintain:</p>
-          <div class="sourceCode" id="cb7"><pre
-          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">imageplacement</span><span class="kw">:</span></span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="at">  </span><span class="fu">width</span><span class="kw">:</span><span class="at"> 45%</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="at">  </span><span class="fu">position</span><span class="kw">:</span><span class="at"> float-right</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="at">  </span><span class="fu">cap_label</span><span class="kw">:</span><span class="at"> Figure</span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="at">  </span><span class="fu">cap_label_sep</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;:_&quot;</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="at">  </span><span class="fu">pdf.width</span><span class="kw">:</span><span class="at"> 38%</span></span></code></pre></div>
+          <div class="sourceCode" id="cb1"><pre
+          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">imageplacement</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="at">  </span><span class="fu">width</span><span class="kw">:</span><span class="at"> 45%</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="at">  </span><span class="fu">position</span><span class="kw">:</span><span class="at"> float-right</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="at">  </span><span class="fu">cap_label</span><span class="kw">:</span><span class="at"> Figure</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="at">  </span><span class="fu">cap_label_sep</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;:_&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="at">  </span><span class="fu">pdf.width</span><span class="kw">:</span><span class="at"> 38%</span></span></code></pre></div>
           <p>This object form is usually easier to read and edit than
           long comma-separated strings, especially once you add multiple
           format-specific overrides.</p>
@@ -860,10 +751,10 @@ params:
           represented faithfully as editable GFM source. Regenerate the
           GitHub version from the repository directory (the output
           spelling matches the tracked filename):</p>
-          <div class="sourceCode" id="cb9"><pre
-          class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">render</span>(<span class="st">&quot;README-master.Rmd&quot;</span>,</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                  <span class="at">output_format =</span> <span class="st">&quot;md_document&quot;</span>,</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                  <span class="at">output_file =</span> <span class="st">&quot;readme.md&quot;</span>)</span></code></pre></div>
+          <div class="sourceCode" id="cb3"><pre
+          class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">render</span>(<span class="st">&quot;README-master.Rmd&quot;</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>                  <span class="at">output_format =</span> <span class="st">&quot;md_document&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                  <span class="at">output_file =</span> <span class="st">&quot;readme.md&quot;</span>)</span></code></pre></div>
           </div>
           <div id="inline-and-fenced-code" class="section level2">
           <h2>Inline and fenced code</h2>
@@ -874,8 +765,8 @@ params:
           monospace rendering. To allow it to flow within the available
           width rather than use the legacy fixed-character segmentation,
           add:</p>
-          <div class="sourceCode" id="cb10"><pre
-          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">flowing_inline_code</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div>
+          <div class="sourceCode" id="cb4"><pre
+          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">flowing_inline_code</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div>
           <p>This setting affects inline code only. A custom LaTeX
           template must load <code>xcolor</code> and define
           <code>light-gray</code>; the supplied templates include that
@@ -967,8 +858,8 @@ params:
           <h3>Coordinated PDF layout</h3>
           <p>Coordinated layout is the default. You can state the choice
           explicitly in top-level YAML:</p>
-          <div class="sourceCode" id="cb11"><pre
-          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">pdf_image_layout</span><span class="kw">:</span><span class="at"> coordinated</span></span></code></pre></div>
+          <div class="sourceCode" id="cb5"><pre
+          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">pdf_image_layout</span><span class="kw">:</span><span class="at"> coordinated</span></span></code></pre></div>
           <p>A <strong>managed image</strong> is a top-level paragraph’s
           first inline element, configured as <code>float-left</code> or
           <code>float-right</code>, and the only wrapped-image candidate
@@ -1012,8 +903,8 @@ params:
           equivalent coordination; this repository does not include that
           application-specific filter.</p>
           <p>To compare against the earlier behavior, select:</p>
-          <div class="sourceCode" id="cb12"><pre
-          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">pdf_image_layout</span><span class="kw">:</span><span class="at"> legacy</span></span></code></pre></div>
+          <div class="sourceCode" id="cb6"><pre
+          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">pdf_image_layout</span><span class="kw">:</span><span class="at"> legacy</span></span></code></pre></div>
           <p>This switches off coordinated layout for PDF/LaTeX only. It
           does not undo the SVG, cross-reference, or code-handling
           fixes.</p>
@@ -1025,8 +916,8 @@ params:
           changing its width or moving it away from a difficult page
           boundary. If the wrap extends too far or ends too early, try a
           small relative line adjustment:</p>
-          <div class="sourceCode" id="cb13"><pre
-          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="al">![My caption](my-image.jpg)</span>{position=float-right width=40% pdf.adjust_frame_ht=-2}</span></code></pre></div>
+          <div class="sourceCode" id="cb7"><pre
+          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="al">![My caption](my-image.jpg)</span>{position=float-right width=40% pdf.adjust_frame_ht=-2}</span></code></pre></div>
           <p>With an estimated wrap height, <code>-2</code> removes two
           lines and <code>1</code> adds one line; these are not total
           image heights. <code>close_frame=true</code> inserts
@@ -1104,13 +995,123 @@ params:
           <p>The <code>prefix</code> modifier can be a powerful means of
           adjusting images that appear problematic in pdf (or other)
           formats.</p>
+          <div style="page-break-after: always;"></div>
+          </div>
+          </div>
+          </div>
+          <div id="whats-new-in-the-2026-filter" class="section level1">
+          <h1>What’s new in the 2026 filter</h1>
+          <p>The 2026 version preserves the original image/caption
+          placement capabilities and adds several practical enhancements
+          for SVG workflows, theming, and metadata handling.</p>
+          <p>Existing image/caption syntax remains familiar. The
+          December update also changes the default PDF layout for
+          eligible text-wrapped images; see <a
+          href="#coordinated-pdf-layout">Coordinated PDF layout</a>
+          before migrating a document with manual wrap adjustments.</p>
+          <div id="new-highlights" class="section level2">
+          <h2>New highlights</h2>
+          <ul>
+          <li>SVG-specific styling directives: <code>fill</code>,
+          <code>stroke_color</code>, and <code>stroke_width</code>.</li>
+          <li>New <code>height</code> parameter for images, with
+          automatic height derivation from width when omitted.</li>
+          <li>Accent theming via YAML (<code>accent_color</code> or
+          <code>accent_palette</code>) for consistent SVG color
+          tokens.</li>
+          <li>More robust <code>imageplacement</code> YAML parsing,
+          including key/value object format.</li>
+          <li>Inline icon mode via image class
+          <code>.inline-icon</code>.</li>
+          <li>Improved debug control via metadata (<code>debug</code>,
+          <code>verbose</code>), environment (<code>DEBUG</code>,
+          <code>VERBOSE</code>), and Pandoc verbosity.</li>
+          <li>Coordinated PDF layout that measures images and captions,
+          reserves room for preceding headings, and closes wraps before
+          incompatible blocks.</li>
+          <li>Native image identifiers for cross-references, including
+          unique Word bookmark identifiers.</li>
+          <li>SVG-to-PNG conversion for PDF even when no recoloring is
+          requested, and content-sensitive generated filenames.</li>
+          <li>Recovery from unambiguous filename-case differences where
+          directory-listing support is available.</li>
+          <li>Preserved fenced code blocks and optional flowing inline
+          code for PDF/LaTeX.</li>
+          </ul>
+          <p>The net effect: less repetitive hand-tuning, easier color
+          consistency, and fewer “why is this one image being weird?”
+          episodes.</p>
+          </div>
+          <div id="quick-examples-for-the-new-features"
+          class="section level2">
+          <h2>Quick examples for the new features</h2>
+          <p>The snippets below are intended to be copy/paste-friendly
+          so you can test each feature quickly in your own document.</p>
+          <div class="sourceCode" id="cb8"><pre
+          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="al">![County map](./images-md/county-map.svg)</span>{width=48% fill=#1e3a5f}</span></code></pre></div>
+          <div class="sourceCode" id="cb9"><pre
+          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="al">![Boundary](./images-md/boundary.svg)</span>{width=52% fill=accent-light stroke_color=accent-dark stroke_width=1.2}</span></code></pre></div>
+          <div class="sourceCode" id="cb10"><pre
+          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>Board vote <span class="al">![](./images-md/check.svg)</span>{.inline-icon width=0.18in fill=accent-dark} passed unanimously.</span></code></pre></div>
+          <div class="sourceCode" id="cb11"><pre
+          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">accent_color</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#1e3a5f&quot;</span></span></code></pre></div>
+          <p>or</p>
+          <div class="sourceCode" id="cb12"><pre
+          class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">accent_palette</span><span class="kw">:</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="at">  </span><span class="fu">accent</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#1e3a5f&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-medium</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#2b527f&quot;</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-light</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#4f7399&quot;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-lighter</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#7390b0&quot;</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-dark</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#17304e&quot;</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="at">  </span><span class="fu">accent-darker</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;#12263f&quot;</span></span></code></pre></div>
+          </div>
+          <div id="linking-to-an-image" class="section level2">
+          <h2>Linking to an image</h2>
+          <p>Give an image a unique Pandoc identifier, then link to it
+          from the document:</p>
+          <div class="sourceCode" id="cb13"><pre
+          class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>See the <span class="co">[</span><span class="ot">elections packet</span><span class="co">](#elections-packet)</span>.</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="al">![Elections packet](./images-md/elections.jpg)</span>{#elections-packet width=75%}</span></code></pre></div>
+          <p>Native identifiers are preferred over the older
+          <code>label{name}</code> notation embedded in captions. The
+          filter uses the identifier for image targets, including Word
+          bookmarks and Markdown/GFM anchors.</p>
+          </div>
+          <div id="svg-colors-and-conversion" class="section level2">
+          <h2>SVG colors and conversion</h2>
+          <p>An explicit <code>accent_palette</code> can override
+          selected shades; unspecified shades are derived from its
+          <code>accent</code> color, or from <code>accent_color</code>
+          when no palette base is supplied. Supported shade names
+          include <code>accent-medium</code>, <code>accent-light</code>,
+          <code>accent-lighter</code>, <code>accent-lightest</code>,
+          <code>accent-dark</code>, <code>accent-darker</code>, and
+          <code>accent-darkest</code>.</p>
+          <p>For <code>fill</code>, use a supported accent token or a
+          three- or six-digit hex color. Invalid fill colors produce an
+          error rather than silently using the base accent. A fill-only
+          recoloring tints the artwork while retaining transparency;
+          adding <code>stroke_color</code> uses the filter’s fill/stroke
+          styling path.</p>
+          <p>For PDF/LaTeX, SVG images are converted to PNG, whether or
+          not a <code>fill</code> option is present. Install
+          <code>rsvg-convert</code> (librsvg), or ImageMagick’s
+          <code>convert</code> as a fallback. Conversion failure is
+          reported explicitly. Generated filenames include source
+          content where applicable so that editing an SVG does not reuse
+          an obsolete conversion.</p>
+          <p>Use the exact spelling and letter case of image filenames.
+          When an exact local path cannot be found, the filter can
+          recover a uniquely matching case variant and writes a
+          diagnostic note. This fallback requires Pandoc’s
+          directory-listing API; ambiguous matches are not guessed.</p>
           <div
           id="i-hope-you-find-some-of-this-useful.-i-welcome-any-corrections-feedback-and-suggestions"
           class="section level4">
           <h4>I hope you find some of this useful. I welcome any
           corrections, feedback and suggestions!</h4>
           <p>George</p>
-          </div>
           </div>
           </div>
           </div>

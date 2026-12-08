@@ -15,12 +15,11 @@ imageplacement: cap_label="Figure", cap_label_sep=":_"
 table-use-row-colors: "yes"
 toc-own-page: "yes"
 output:
-  pdf_document:
-    template: "./templates/eisvogel.latex"
+  md_document:
+    variant: "gfm"
     pandoc_args: ["--lua-filter=place-image.lua"]
-    toc: true
+    toc: false
     toc_depth: '3'
-    keep_tex: true
   latex_document:
     template: "./templates/eisvogel.latex"
     pandoc_args: ["--lua-filter=place-image.lua"]
@@ -35,11 +34,12 @@ output:
   word_document:
     reference_docx: "./templates/reference_template.docx"
     pandoc_args: ["--lua-filter=place-image.lua"]
-  md_document:
-    variant: "gfm"
+  pdf_document:
+    template: "./templates/eisvogel.latex"
     pandoc_args: ["--lua-filter=place-image.lua"]
-    toc: false
+    toc: true
     toc_depth: '3'
+    keep_tex: true
 ---
 
 [comment]: # (This is the Master readme file, written in a more standard MacFarlane markdown format rather than in 'gfm' (Github-Flavored Markdown). This allows using Pandoc to create other doc format versions of this, such as Word .docx, html, epub and pdf. If this were a github-type markdown file to begin with it could not undergo such conversions as a github-version has its own internal document links, which do not work for other formats. Therefore, we maintain this 'master' markdown containing such links and then use Pandoc to generate a Git-specific .md version, which also displays correctly on github.)
@@ -49,82 +49,6 @@ output:
 The *place-image.lua* Pandoc filter addresses commonly encountered shortcomings when displaying images and captions in documents created by Pandoc from markdown documents. You can specify image and caption parameters directly within markdown image statements. The examples below illustrate the results; substitute your own images when trying them.
 
 ![](./images-md/examples.png){width=100%}
-
-# What's new in the 2026 filter
-
-The 2026 version preserves the original image/caption placement capabilities and adds several practical enhancements for SVG workflows, theming, and metadata handling.
-
-Existing image/caption syntax remains familiar. The December update also changes the default PDF layout for eligible text-wrapped images; see [Coordinated PDF layout](#coordinated-pdf-layout) before migrating a document with manual wrap adjustments.
-
-## New highlights
-
-- SVG-specific styling directives: `fill`, `stroke_color`, and `stroke_width`.
-- New `height` parameter for images, with automatic height derivation from width when omitted.
-- Accent theming via YAML (`accent_color` or `accent_palette`) for consistent SVG color tokens.
-- More robust `imageplacement` YAML parsing, including key/value object format.
-- Inline icon mode via image class `.inline-icon`.
-- Improved debug control via metadata (`debug`, `verbose`), environment (`DEBUG`, `VERBOSE`), and Pandoc verbosity.
-- Coordinated PDF layout that measures images and captions, reserves room for preceding headings, and closes wraps before incompatible blocks.
-- Native image identifiers for cross-references, including unique Word bookmark identifiers.
-- SVG-to-PNG conversion for PDF even when no recoloring is requested, and content-sensitive generated filenames.
-- Recovery from unambiguous filename-case differences where directory-listing support is available.
-- Preserved fenced code blocks and optional flowing inline code for PDF/LaTeX.
-
-The net effect: less repetitive hand-tuning, easier color consistency, and fewer "why is this one image being weird?" episodes.
-
-## Quick examples for the new features
-
-The snippets below are intended to be copy/paste-friendly so you can test each feature quickly in your own document.
-
-```markdown
-![County map](./images-md/county-map.svg){width=48% fill=#1e3a5f}
-```
-
-```markdown
-![Boundary](./images-md/boundary.svg){width=52% fill=accent-light stroke_color=accent-dark stroke_width=1.2}
-```
-
-```markdown
-Board vote ![](./images-md/check.svg){.inline-icon width=0.18in fill=accent-dark} passed unanimously.
-```
-
-```yaml
-accent_color: "#1e3a5f"
-```
-
-or
-
-```yaml
-accent_palette:
-  accent: "#1e3a5f"
-  accent-medium: "#2b527f"
-  accent-light: "#4f7399"
-  accent-lighter: "#7390b0"
-  accent-dark: "#17304e"
-  accent-darker: "#12263f"
-```
-
-## Linking to an image
-
-Give an image a unique Pandoc identifier, then link to it from the document:
-
-```markdown
-See the [elections packet](#elections-packet).
-
-![Elections packet](./images-md/elections.jpg){#elections-packet width=75%}
-```
-
-Native identifiers are preferred over the older `label{name}` notation embedded in captions. The filter uses the identifier for image targets, including Word bookmarks and Markdown/GFM anchors.
-
-## SVG colors and conversion
-
-An explicit `accent_palette` can override selected shades; unspecified shades are derived from its `accent` color, or from `accent_color` when no palette base is supplied. Supported shade names include `accent-medium`, `accent-light`, `accent-lighter`, `accent-lightest`, `accent-dark`, `accent-darker`, and `accent-darkest`.
-
-For `fill`, use a supported accent token or a three- or six-digit hex color. Invalid fill colors produce an error rather than silently using the base accent. A fill-only recoloring tints the artwork while retaining transparency; adding `stroke_color` uses the filter's fill/stroke styling path.
-
-For PDF/LaTeX, SVG images are converted to PNG, whether or not a `fill` option is present. Install `rsvg-convert` (librsvg), or ImageMagick's `convert` as a fallback. Conversion failure is reported explicitly. Generated filenames include source content where applicable so that editing an SVG does not reuse an obsolete conversion.
-
-Use the exact spelling and letter case of image filenames. When an exact local path cannot be found, the filter can recover a uniquely matching case variant and writes a diagnostic note. This fallback requires Pandoc's directory-listing API; ambiguous matches are not guessed.
 
 # Document formats supported
 
@@ -543,6 +467,84 @@ Alternatively, you may elect not to float the image in a PDF/LaTeX doc with the 
 `![My caption](my-image.jpg){position=float-right pdf.position=center width=40% cap_label="My Figure"}`
 
 The `prefix` modifier can be a powerful means of adjusting images that appear problematic in pdf (or other) formats.
+
+\newpage
+
+# What's new in the 2026 filter
+
+The 2026 version preserves the original image/caption placement capabilities and adds several practical enhancements for SVG workflows, theming, and metadata handling.
+
+Existing image/caption syntax remains familiar. The December update also changes the default PDF layout for eligible text-wrapped images; see [Coordinated PDF layout](#coordinated-pdf-layout) before migrating a document with manual wrap adjustments.
+
+## New highlights
+
+- SVG-specific styling directives: `fill`, `stroke_color`, and `stroke_width`.
+- New `height` parameter for images, with automatic height derivation from width when omitted.
+- Accent theming via YAML (`accent_color` or `accent_palette`) for consistent SVG color tokens.
+- More robust `imageplacement` YAML parsing, including key/value object format.
+- Inline icon mode via image class `.inline-icon`.
+- Improved debug control via metadata (`debug`, `verbose`), environment (`DEBUG`, `VERBOSE`), and Pandoc verbosity.
+- Coordinated PDF layout that measures images and captions, reserves room for preceding headings, and closes wraps before incompatible blocks.
+- Native image identifiers for cross-references, including unique Word bookmark identifiers.
+- SVG-to-PNG conversion for PDF even when no recoloring is requested, and content-sensitive generated filenames.
+- Recovery from unambiguous filename-case differences where directory-listing support is available.
+- Preserved fenced code blocks and optional flowing inline code for PDF/LaTeX.
+
+The net effect: less repetitive hand-tuning, easier color consistency, and fewer "why is this one image being weird?" episodes.
+
+## Quick examples for the new features
+
+The snippets below are intended to be copy/paste-friendly so you can test each feature quickly in your own document.
+
+```markdown
+![County map](./images-md/county-map.svg){width=48% fill=#1e3a5f}
+```
+
+```markdown
+![Boundary](./images-md/boundary.svg){width=52% fill=accent-light stroke_color=accent-dark stroke_width=1.2}
+```
+
+```markdown
+Board vote ![](./images-md/check.svg){.inline-icon width=0.18in fill=accent-dark} passed unanimously.
+```
+
+```yaml
+accent_color: "#1e3a5f"
+```
+
+or
+
+```yaml
+accent_palette:
+  accent: "#1e3a5f"
+  accent-medium: "#2b527f"
+  accent-light: "#4f7399"
+  accent-lighter: "#7390b0"
+  accent-dark: "#17304e"
+  accent-darker: "#12263f"
+```
+
+## Linking to an image
+
+Give an image a unique Pandoc identifier, then link to it from the document:
+
+```markdown
+See the [elections packet](#elections-packet).
+
+![Elections packet](./images-md/elections.jpg){#elections-packet width=75%}
+```
+
+Native identifiers are preferred over the older `label{name}` notation embedded in captions. The filter uses the identifier for image targets, including Word bookmarks and Markdown/GFM anchors.
+
+## SVG colors and conversion
+
+An explicit `accent_palette` can override selected shades; unspecified shades are derived from its `accent` color, or from `accent_color` when no palette base is supplied. Supported shade names include `accent-medium`, `accent-light`, `accent-lighter`, `accent-lightest`, `accent-dark`, `accent-darker`, and `accent-darkest`.
+
+For `fill`, use a supported accent token or a three- or six-digit hex color. Invalid fill colors produce an error rather than silently using the base accent. A fill-only recoloring tints the artwork while retaining transparency; adding `stroke_color` uses the filter's fill/stroke styling path.
+
+For PDF/LaTeX, SVG images are converted to PNG, whether or not a `fill` option is present. Install `rsvg-convert` (librsvg), or ImageMagick's `convert` as a fallback. Conversion failure is reported explicitly. Generated filenames include source content where applicable so that editing an SVG does not reuse an obsolete conversion.
+
+Use the exact spelling and letter case of image filenames. When an exact local path cannot be found, the filter can recover a uniquely matching case variant and writes a diagnostic note. This fallback requires Pandoc's directory-listing API; ambiguous matches are not guessed.
 
 #### I hope you find some of this useful. I welcome any corrections, feedback and suggestions!
 
