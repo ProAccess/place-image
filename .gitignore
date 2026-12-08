@@ -10,7 +10,8 @@ sample*.*
 test?*.*
 examples.*
 *-old.*
-* copy 
+* copy*
+* nocopy*
 
 
 # Created by https://www.toptal.com/developers/gitignore/api/macos

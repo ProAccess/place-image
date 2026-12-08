@@ -1,4 +1,4 @@
---[[  -- George Markle - 8/12/2026
+--[[  -- George Markle - 8/23/2026
 Excellent code to extract image size by MikuAuahDark
 
 place-image.lua – This filter allows greater control over imgage and caption placement and appearance.
@@ -306,8 +306,22 @@ local real_doctype = doctype
 
 local ptr -- General purpose counter/pointer
 
+local flowing_inline_code = false
+local pdf_layout_mode = "coordinated"
+local pdf_layout_candidates = {}
+
 -- META FUNCTION — Meta stores variables used in images filter
 function Meta(meta)
+    flowing_inline_code = meta.flowing_inline_code == true
+    pdf_layout_candidates = {}
+    if FORMAT:match("latex") and meta.pdf_image_layout then
+        pdf_layout_mode = stringify(meta.pdf_image_layout):lower()
+        if pdf_layout_mode ~= "coordinated" and pdf_layout_mode ~= "legacy" then
+            error("pdf_image_layout must be 'coordinated' or 'legacy'.")
+        end
+    else
+        pdf_layout_mode = "coordinated"
+    end
     update_debug_flag(meta)
     local err = ""
     local papersize -- Printed page size
@@ -464,22 +478,17 @@ function Meta(meta)
     -- Gather any global image parameters in Meta section
 
     -- Accent palette: prefer precomputed palette from metadata, otherwise build from accent_color/default
-    local palette_loaded = false
-    if meta.accent_palette then
-        palette_loaded =
-            load_palette_from_meta(
-                meta.accent_palette)
+    local accent_val = meta.accent_color and stringify(meta.accent_color) or DEFAULT_ACCENT
+    if meta.accent_palette and meta.accent_palette.accent then
+        accent_val = stringify(meta.accent_palette.accent)
     end
-    if not palette_loaded then
-        local accent_val =
-            DEFAULT_ACCENT
-        if meta.accent_color then
-            accent_val =
-                stringify(
-                    meta.accent_color)
-        end
-        build_accent_palette(
-            accent_val)
+    build_accent_palette(accent_val)
+    if meta.accent_palette then
+        load_palette_from_meta(meta.accent_palette)
+    end
+    local supplied_palette = os.getenv("HOAKIT_IMAGE_PALETTE") or ""
+    for key, value in supplied_palette:gmatch("([%w%-]+)=(#[%x]+)") do
+        if key == "accent" or key:match("^accent%-") then accent_palette[key] = value end
     end
 
     -- Inject heading colors (h1-h6) using base accent
@@ -723,9 +732,78 @@ local function file_exists(p)
     return false
 end
 
+-- Finds an image whose name differs from the reference only in letter case, such as
+-- "images-md/Logo.PNG" for "images-md/logo.png". Macs and PCs ignore case, so such a
+-- reference works on an author's machine but fails on a Linux server. Returns the path
+-- as it exists on disk when exactly one file matches, otherwise nil.
+local function resolve_image_case(path)
+    if not path or path == "" or path:match("^%a[%w+.-]*:") or file_exists(path) then
+        return nil
+    end
+    if not (pandoc.system and pandoc.system.list_directory) then
+        return nil
+    end
+    local dir = path:sub(1, 1) == "/" and "/" or ""
+    local resolved = dir
+    for segment in path:gmatch("[^/]+") do
+        local actual = segment
+        if segment ~= "." and segment ~= ".." then
+            local ok, names = pcall(pandoc.system.list_directory, resolved == "" and "." or resolved)
+            if not ok then
+                return nil
+            end
+            local exact, matches = false, {}
+            for _, name in ipairs(names) do
+                if name == segment then
+                    exact = true
+                elseif name:lower() == segment:lower() then
+                    matches[#matches + 1] = name
+                end
+            end
+            if not exact then
+                if #matches ~= 1 then
+                    return nil
+                end
+                actual = matches[1]
+            end
+        end
+        resolved = (resolved == "" or resolved == "/") and (resolved .. actual) or (resolved .. "/" .. actual)
+    end
+    if resolved ~= path and file_exists(resolved) then
+        return resolved
+    end
+    return nil
+end
+
 local function inject_fill_style(
     svg_text, fill_color,
     stroke_color, stroke_width)
+    if fill_color and not stroke_color then
+        local hex = fill_color:match("^#(%x%x%x%x%x%x)$")
+        if not hex then
+            local short = fill_color:match("^#(%x%x%x)$")
+            if short then
+                hex = short:sub(1, 1):rep(2) .. short:sub(2, 2):rep(2) .. short:sub(3, 3):rep(2)
+            end
+        end
+        if not hex then error("Invalid SVG fill color: " .. tostring(fill_color)) end
+        local open_start, open_end = svg_text:find("<svg[^>]*>")
+        local close_start = svg_text:match(".*()</svg%s*>")
+        if not open_end or not close_start or close_start <= open_end then
+            error("Cannot recolor an invalid SVG.")
+        end
+        local id = "hoakit-tint-" .. pandoc.sha1(svg_text .. hex)
+        local matrix = string.format(
+            "0 0 0 0 %.8f 0 0 0 0 %.8f 0 0 0 0 %.8f 0 0 0 1 0",
+            tonumber(hex:sub(1, 2), 16) / 255,
+            tonumber(hex:sub(3, 4), 16) / 255,
+            tonumber(hex:sub(5, 6), 16) / 255)
+        local filter = '<defs><filter id="' .. id ..
+            '" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">' ..
+            '<feColorMatrix type="matrix" values="' .. matrix .. '"/></filter></defs>'
+        return svg_text:sub(1, open_end) .. filter .. '<g filter="url(#' .. id .. ')">' ..
+            svg_text:sub(open_end + 1, close_start - 1) .. '</g>' .. svg_text:sub(close_start)
+    end
     local rules = {}
     if fill_color then
         table.insert(rules,
@@ -770,38 +848,17 @@ local function recolor_svg_copy(
         return nil
     end
 
-    local abs_src =
-        (path.make_absolute and
-            pcall(
-                path.make_absolute,
-                src_path)) and
-            path.make_absolute(
-                src_path) or
-            src_path
-    local src_dir =
-        path.directory(abs_src)
-    if not src_dir or #src_dir == 0 then
-        src_dir = "."
-    end
-    local parent_dir =
-        path.directory(src_dir)
-    local target_dir = src_dir
-
-    if parent_dir and #parent_dir >
-        0 then
-        local images_md_candidate =
-            path.join(
-                {parent_dir,
-                    "images-md"})
-        if dir_exists(
-            images_md_candidate) then
-            target_dir =
-                images_md_candidate
-        end
-    end
-
-    local base = abs_src:match(
-        "([^/\\]+)$") or abs_src
+    src_path = src_path:gsub("%%20", " ")
+    local fh = io.open(src_path, "rb")
+    if not fh then error("Cannot read SVG image for recoloring: " .. src_path) end
+    local svg_text = fh:read("*a")
+    fh:close()
+    if not svg_text or svg_text == "" then error("Cannot read SVG image for recoloring: " .. src_path) end
+    local image_stage = doctype == "latex" and os.getenv("HOAKIT_PDF_IMAGE_DIR")
+    local target_dir = image_stage and image_stage ~= "" and image_stage or
+        (dir_exists("images-md") and "images-md" or ".")
+    local base = src_path:match(
+        "([^/\\]+)$") or src_path
     local stem = base:match(
         "^(.*)%.") or base
     local fill_token =
@@ -821,13 +878,14 @@ local function recolor_svg_copy(
             ""
     local target_name =
         string.format(
-            "%s__fill-%s__stroke-%s%s.svg",
+            "%s__fill-%s__stroke-%s%s__%s.svg",
             stem, fill_token,
             stroke_token,
             stroke_w_token ~= "" and
                 ("__sw-" ..
                     stroke_w_token) or
-                "")
+                "", pandoc.sha1(svg_text .. "\0" .. fill .. "\0" ..
+                    (stroke_color or "") .. "\0" .. (stroke_width or "")))
     local target_abs =
         path.join(
             {target_dir,
@@ -837,27 +895,14 @@ local function recolor_svg_copy(
         return target_abs
     end
 
-    local fh =
-        io.open(abs_src, "r")
-    if not fh then
-        return nil
-    end
-    local svg_text = fh:read("*a")
-    fh:close()
-    if not svg_text then
-        return nil
-    end
-
     local out = inject_fill_style(
         svg_text, fill,
         stroke_color, stroke_width)
     local fw = io.open(target_abs,
-        "w")
-    if not fw then
-        return nil
-    end
-    fw:write(out)
-    fw:close()
+        "wb")
+    if not fw then error("Cannot write recolored SVG: " .. target_abs) end
+    assert(fw:write(out))
+    assert(fw:close())
 
     return target_abs
 end
@@ -869,50 +914,44 @@ local function convert_svg_to_png(
             :match("%.svg$") then
         return nil
     end
-    local png_path =
-        src_path:gsub("%.svg$",
-            ".png")
+    local image_dir = os.getenv("HOAKIT_PDF_IMAGE_DIR")
+    local png_path
+    if image_dir and image_dir ~= "" then
+        local source = io.open(src_path, "rb")
+        if not source then
+            error("Cannot read SVG image: " .. src_path)
+        end
+        local contents = source:read("*a")
+        source:close()
+        png_path = path.join({image_dir, pandoc.sha1(src_path .. "\0" .. contents) .. ".png"})
+    else
+        local tmp = os.tmpname()
+        os.remove(tmp)
+        png_path = tmp .. ".png"
+    end
 
     log_info(string.format(
         "SVG→PNG: src=%s",
         src_path))
 
-    local RSVG_BIN =
-        "/usr/local/bin/rsvg-convert"
-    local CONVERT_BIN = "convert"
-    if not file_exists(RSVG_BIN) then
-        RSVG_BIN = "rsvg-convert" -- fallback to PATH
+    local rsvg = os.getenv("HOAKIT_RSVG_BIN") or os.getenv("RSVG_BIN")
+    if not rsvg or rsvg == "" then
+        rsvg = file_exists("/usr/local/bin/rsvg-convert") and "/usr/local/bin/rsvg-convert" or "rsvg-convert"
     end
-
-    local function try_convert(cmd)
-        local ok = os.execute(cmd)
-        return ok == true or ok ==
-                   0
-    end
-
-    -- Prefer rsvg-convert; fallback to ImageMagick convert if available
-    local cmd = string.format(
-        "%s -o %s -f png %s",
-        RSVG_BIN, png_path,
-        src_path)
-    local ok = try_convert(cmd)
+    local ok, output = pcall(pandoc.pipe, rsvg, {"-f", "png", src_path}, "")
     if not ok then
-        cmd = string.format(
-            "%s -background none %s %s",
-            CONVERT_BIN, src_path,
-            png_path)
-        ok = try_convert(cmd)
+        ok, output = pcall(pandoc.pipe, "convert", {"-background", "none", src_path, "png:-"}, "")
     end
-
-    if ok and file_exists(png_path) then
+    if ok and output and #output > 0 then
+        local file = assert(io.open(png_path, "wb"))
+        assert(file:write(output))
+        assert(file:close())
         log_info(string.format(
             "SVG→PNG success: %s",
             png_path))
         return png_path
     end
-    log_info(
-        "SVG→PNG failed (no converter found or write failed)")
-    return nil
+    error("Could not convert SVG image to PNG for PDF: " .. src_path .. ". " .. tostring(output))
 end
 
 local function get_svg_dimensions(
@@ -1075,8 +1114,9 @@ load_palette_from_meta =
             local key = tostring(k)
             local val =
                 stringify(v)
-            if accent_palette[key] ~=
-                nil then
+            if key == "accent" or key == "accent-medium" or key == "accent-light" or
+                key == "accent-lighter" or key == "accent-lightest" or key == "accent-dark" or
+                key == "accent-darker" or key == "accent-darkest" then
                 accent_palette[key] =
                     val
                 mapped = mapped + 1
@@ -1147,6 +1187,17 @@ build_accent_palette =
 -- Image function;
 function Image(img)
     reset_img_params()
+    local pdf_layout_candidate
+    -- References may escape spaces as %20; the file name on disk has real spaces
+    local fixed_src = resolve_image_case(((img.src or ""):gsub("%%20", " ")))
+    if fixed_src then
+        if img.src:find("%%20") then
+            fixed_src = fixed_src:gsub(" ", "%%20")
+        end
+        -- A note in the conversion's debug output only; the image is used either way
+        io.stderr:write("Note: image '" .. img.src .. "' was found as '" .. fixed_src .. "' (letter case differs)\n")
+        img.src = fixed_src
+    end
     src = img.src
     local err = ""
     local pos_center -- Horizontal center of image
@@ -1161,7 +1212,7 @@ function Image(img)
 
     cap_text = stringify(
         img.caption)
-    image_id = img.label
+    image_id = img.identifier
 
     html_style = "" -- Reset
     cap_html_style = ""
@@ -1272,7 +1323,7 @@ function Image(img)
     if fill_val and
         src:lower():match("%.svg$") then
         -- If requested shade is missing, rebuild palette from current accent
-        if not accent_palette[fill_val] and
+        if fill_val:match("^accent") and not accent_palette[fill_val] and
             accent_palette.accent then
             build_accent_palette(
                 accent_palette.accent)
@@ -1290,19 +1341,11 @@ function Image(img)
             if accent_palette[fill_val] then
                 fill_val =
                     accent_palette[fill_val]
-            elseif accent_palette.accent then
-                fill_val =
-                    accent_palette.accent
             end
         end
-        -- Ensure fill is a hex color; fallback to base accent
-        if not (fill_val and
-            tostring(fill_val):match(
-                "^#%x%x?%x?%x?%x?%x?$")) then
-            if accent_palette.accent then
-                fill_val =
-                    accent_palette.accent
-            end
+        if not (fill_val and (tostring(fill_val):match("^#%x%x%x$") or
+            tostring(fill_val):match("^#%x%x%x%x%x%x$"))) then
+            error("Invalid SVG fill color: " .. tostring(fill_val))
         end
         -- Map stroke color through palette tokens if provided
         if stroke_val then
@@ -1340,21 +1383,11 @@ function Image(img)
             img.src = recolored
         end
 
-        -- PDF/LaTeX: convert SVG to PNG to avoid LaTeX unknown extension errors
-        if doctype == "latex" then
-            local png_path =
-                convert_svg_to_png(
-                    src)
-            if png_path then
-                src = png_path
-                img.src = png_path
-            else
-                print(
-                    "Warning: Failed to convert SVG to PNG: " ..
-                        tostring(
-                            src))
-            end
-        end
+    end
+    -- PDF/LaTeX cannot include SVG directly, including images without a fill option.
+    if doctype == "latex" and src:lower():match("%.svg$") then
+        src = convert_svg_to_png(src:gsub("%%20", " "))
+        img.src = src
     end
 
     -- ptr = 1 -- Init counter
@@ -1365,21 +1398,27 @@ function Image(img)
     --     ptr = ptr + 1
     -- until ptr > #valid_img_attr_names
 
-    -- Get any label embedded in caption
-    i, j = string.find(
-        tostring(
-            img.caption[#img.caption]),
-        "label{.+}")
-    if j ~= nil then
-        img_label =
-            string.sub(
-                tostring(
-                    img.caption[#img.caption]),
-                i + 6, j - 1) -- Get label
+    -- Anchor name for cross-references. Preferred form is Pandoc's native identifier,
+    -- e.g. ![Caption](img.jpg){#elections_packet width=75%}, linked with [text](#elections_packet).
+    if image_id and image_id ~= "" then
+        img_label = image_id
     else
-        img_label =
-            "fig_" .. bookmark
-        bookmark = bookmark + 1
+        -- Legacy fallback: label{name} embedded in the caption text
+        i, j = string.find(
+            tostring(
+                img.caption[#img.caption]),
+            "label{.+}")
+        if j ~= nil then
+            img_label =
+                string.sub(
+                    tostring(
+                        img.caption[#img.caption]),
+                    i + 6, j - 1) -- Get label
+        else
+            img_label =
+                "fig_" .. bookmark
+            bookmark = bookmark + 1
+        end
     end
 
     -- **************************************************************************************************
@@ -2319,7 +2358,11 @@ function Image(img)
         end
         if FORMAT:match "mark.*" or
             FORMAT:match "gfm" then -- For markdown documents
-            results = results_md
+            results =
+                '<a id="' ..
+                    img_label ..
+                    '"></a>' ..
+                    results_md
         else
             results = results_html
         end
@@ -2648,6 +2691,20 @@ function Image(img)
                     padding_v ..
                     'in}' ..
                     pdf_restore_mar
+            if pdf_layout_mode == "coordinated" then
+                local coordinated_frame = frame_assembly
+                if cap_position == "below" and #cap_text > 0 then
+                    -- The legacy negative caption clearance can let text overlap the caption.
+                    coordinated_frame = coordinated_frame:gsub("\\vspace{%-0%.3in}", "\\vspace{0in}", 1)
+                end
+                pdf_layout_candidate = {
+                    frame = coordinated_frame,
+                    width = wid_frac,
+                    side = frame_pos,
+                    horizontal_padding = padding_h,
+                    vertical_padding = padding_v
+                }
+            end
         end
         -- print("img_lbl: " .. img_lbl .. "; RESULTS: " .. results)
 
@@ -2814,6 +2871,8 @@ function Image(img)
             print(
                 "\nEncountered error: " ..
                     err_msg .. "\n")
+        elseif pdf_layout_candidate and not inline_icon then
+            pdf_layout_candidates[results] = pdf_layout_candidate
         end
         return pandoc.RawInline(
             'latex', results)
@@ -2914,10 +2973,17 @@ function Image(img)
                     '" w:beforeAutospacing="0" />'
             -- print("docx_cap_pre: " .. docx_cap_pre)
         end
+        -- Bookmark ids must be unique document-wide or Word discards the targets
+        local docx_bkmk_id =
+            tostring(image_num)
         docx_img_pre =
-            '<w:bookmarkStart w:id="0" w:name="' ..
+            '<w:bookmarkStart w:id="' ..
+                docx_bkmk_id ..
+                '" w:name="' ..
                 img_label ..
-                '"/><w:bookmarkEnd w:id="0"/><w:pPr>' ..
+                '"/><w:bookmarkEnd w:id="' ..
+                docx_bkmk_id ..
+                '"/><w:pPr>' ..
                 docx_img_keep_w_next ..
                 '<w:spacing w:before="' ..
                 space_above_image ..
@@ -3202,29 +3268,33 @@ function recordParam(name, value,
 end
 
 -- **************************************************************************************************
--- Intercept CodeBlock to control for Latex/pdf
-function CodeBlock(cb)
-    if (FORMAT:match "latex") or
-        (FORMAT:match "pdf") then
-        print("cb.text: " ..
-                  tostring(cb.text))
-        txt = cb.text
-        results =
-            "\\lstset{style=codestyle}\\begin{lstlisting}\n" ..
-                txt ..
-                "\\end{lstlisting}"
-        return pandoc.RawInline(
-            'latex', results)
-    else
-        return nil -- No change
-    end
-end
-
--- **************************************************************************************************
 -- Intercept Code to control for Latex/pdf
 function Code(el, s, attr)
     if (FORMAT:match "latex") or
         (FORMAT:match "pdf") then
+        if flowing_inline_code then
+            local parts = {}
+            -- Each character remains boxed for the existing background style,
+            -- but TeX can wrap between characters at the available line width.
+            local characters = {}
+            for _, codepoint in utf8.codes(el.text) do
+                characters[#characters + 1] = utf8.char(codepoint)
+            end
+            for index, char in ipairs(characters) do
+                if char == " " then
+                    parts[#parts + 1] = "\\ \\kern0pt"
+                else
+                    parts[#parts + 1] = "\\colorbox{light-gray}{\\texttt{" ..
+                        clean_txt_for_ltx(char) .. "}}"
+                    if index < #characters then
+                        parts[#parts + 1] = char:match("[/_.%-]") and
+                            "\\allowbreak{}" or "\\penalty200\\hskip0pt{}"
+                    end
+                end
+            end
+            return pandoc.RawInline("latex",
+                "{\\setlength{\\fboxsep}{0pt}\\kern0pt " .. table.concat(parts) .. "}")
+        end
         results =
             segment_line(
                 tostring(el.text))
@@ -3266,13 +3336,19 @@ function segment_line(txt)
                         string.gsub(
                             line_tmplt,
                             "%[L%]",
-                            line_text)
+                            function()
+                                return
+                                    line_text
+                            end)
             else
                 accum_text =
                     string.gsub(
                         lines_tmplt,
                         "%[F%]",
-                        accum_text)
+                        function()
+                            return
+                                accum_text
+                        end)
             end
             print(
                 "accum_text: " ..
@@ -3290,7 +3366,10 @@ function segment_line(txt)
                     string.gsub(
                         line_tmplt,
                         "%[L%]",
-                        line_text)
+                        function()
+                            return
+                                line_text
+                        end)
                 -- print("LINE: " .. line_text)
                 accum_text =
                     accum_text ..
@@ -3309,19 +3388,19 @@ end
 
 -- Substitute characters so latex doesn't have a cow
 function clean_txt_for_ltx(txt)
-    txt = string.gsub(txt, "\\",
-        "\\textbackslash ")
-    txt = string.gsub(txt, "_",
-        "\\_")
-    txt = string.gsub(txt, "%%",
-        "\\%%%%")
-    txt = string.gsub(txt, "{",
-        "\\{")
-    txt = string.gsub(txt, "}",
-        "\\}")
-    txt = string.gsub(txt, "#",
-        "\\#")
-    return txt
+    local escapes =
+        {["\\"]="\\textbackslash{}",
+            ["{"]="\\{",
+            ["}"]="\\}",
+            ["$"]="\\$",
+            ["&"]="\\&",
+            ["#"]="\\#",
+            ["%"]="\\%",
+            ["_"]="\\_",
+            ["^"]="\\textasciicircum{}",
+            ["~"]="\\textasciitilde{}"}
+    return (txt:gsub(
+        "[\\{}$&#%%_^~]", escapes))
 end
 
 -- Check entry against simple table of allowed values and return true if valid
@@ -3906,10 +3985,152 @@ function GetImageWidthHeight(file)
     return nil
 end
 
+local function normalize_pdf_image_figures(doc)
+    if not FORMAT:match("latex") or pdf_layout_mode ~= "coordinated" then
+        return doc
+    end
+    for i, figure in ipairs(doc.blocks) do
+        if figure.t == "Figure" and #figure.classes == 0 and #figure.attributes == 0
+            and #figure.content == 1 and figure.content[1].t == "Plain"
+            and #figure.content[1].content == 1
+            and not figure.caption.short and #figure.caption.long == 1
+            and figure.caption.long[1].t == "Plain" then
+            local image = figure.content[1].content[1]
+            if image.t == "Image"
+                and not image.classes:includes("inline-icon")
+                and pandoc.utils.equals(figure.caption.long[1].content, image.caption)
+                and (image.identifier == "" or image.identifier == figure.identifier) then
+                local position = image.attributes.position
+                    or image_params["position"][global_i]
+                    or image_params["position"][default_i]
+                if position == "float-left" or position == "float-right" then
+                    image = image:clone()
+                    if image.identifier == "" then image.identifier = figure.identifier end
+                    doc.blocks[i] = pandoc.Para({image})
+                end
+            end
+        end
+    end
+    return doc
+end
+
+local function coordinate_pdf_layout(doc)
+    if not FORMAT:match("latex") or pdf_layout_mode ~= "coordinated" then
+        return doc
+    end
+
+    local blocks = doc.blocks
+    local insertions = {}
+    local boundaries = {}
+    local wrapping = false
+    local managed = 0
+    for i, block in ipairs(blocks) do
+        local candidate
+        local image_count = 0
+        if (block.t == "Para" or block.t == "Plain") and #block.content > 0 then
+            for _, inline in ipairs(block.content) do
+                if inline.t == "RawInline" and inline.format == "latex"
+                    and pdf_layout_candidates[inline.text] then
+                    image_count = image_count + 1
+                end
+            end
+            local first = block.content[1]
+            candidate = image_count == 1 and first.t == "RawInline" and first.format == "latex"
+                and pdf_layout_candidates[first.text] or nil
+        end
+        local styled = wrapping and (block.t == "Para" or block.t == "Plain")
+            and stringify(block.content):match("{%s*style[%s}]")
+        if wrapping and (image_count > 0 or styled or (block.t ~= "Para" and block.t ~= "Plain")) then
+            boundaries[i] = true
+            wrapping = false
+        end
+        if candidate then
+            local start = i
+            while start > 1 and blocks[start - 1].t == "Header" do
+                start = start - 1
+            end
+            local headings = i - start
+            local allowance = headings > 0 and 10 + (headings - 1) * 2 or 6
+            for j = start, i - 1 do
+                blocks[j].classes:insert("hoa-pdf-image-reserved")
+            end
+            local measure = "\\sbox{\\HOAPdfImageBox}{\\begin{minipage}{"
+                .. candidate.width .. "\\linewidth}" .. candidate.frame
+                .. "\\end{minipage}}\n\\HOAPdfImageStandalonefalse\n"
+                .. "\\ifdim\\dimexpr\\ht\\HOAPdfImageBox+\\dp\\HOAPdfImageBox+"
+                .. allowance .. "\\baselineskip\\relax>\\textheight\n"
+                .. "\\HOAPdfImageStandalonetrue\n"
+                .. "\\ifdim\\textheight<" .. (allowance + 2) .. "\\baselineskip\n"
+                .. "\\PackageError{hoakit}{Insufficient page height for an image and its headings}{}\n"
+                .. "\\else\n"
+                .. "\\sbox{\\HOAPdfImageBox}{\\resizebox*{!}{\\dimexpr\\textheight-"
+                .. (allowance + 2) .. "\\baselineskip\\relax}{\\usebox{\\HOAPdfImageBox}}}\n"
+                .. "\\fi\n\\fi\n"
+                .. "\\Needspace*{\\dimexpr\\ht\\HOAPdfImageBox+\\dp\\HOAPdfImageBox+"
+                .. allowance .. "\\baselineskip\\relax}\n"
+            insertions[start] = measure
+
+            local has_adjacent_text = #block.content > 1
+            local next_block = blocks[i + 1]
+            if not has_adjacent_text and next_block
+                and (next_block.t == "Para" or next_block.t == "Plain")
+                and #next_block.content > 0
+                and not stringify(next_block.content):match("{%s*style[%s}]") then
+                has_adjacent_text = true
+                for _, inline in ipairs(next_block.content) do
+                    if inline.t == "RawInline" and inline.format == "latex"
+                        and pdf_layout_candidates[inline.text] then
+                        has_adjacent_text = false
+                        break
+                    end
+                end
+            end
+            -- wrapfig adds intextsep again when the figure starts within a page.
+            local top_adjustment = has_adjacent_text
+                and "\\vspace{-\\intextsep}\\ifdim\\pagetotal>0pt\\vspace{-\\intextsep}\\fi" or ""
+            local bottom_adjustment = has_adjacent_text
+                and "\\vspace{-\\dimexpr\\intextsep+.5\\baselineskip\\relax}" or ""
+            local wrapped = "\\setlength{\\columnsep}{" .. candidate.horizontal_padding
+                .. "in}\\begin{wrapfigure}{" .. (candidate.side == "left" and "l" or "r")
+                .. "}{" .. candidate.width .. "\\linewidth}\\centering"
+                .. top_adjustment .. candidate.frame .. bottom_adjustment
+                .. "\\end{wrapfigure}\\vspace{" .. candidate.vertical_padding .. "in}"
+            block.content[1] = pandoc.RawInline("latex",
+                "\\ifHOAPdfImageStandalone\\noindent\\usebox{\\HOAPdfImageBox}\\par\\else\n"
+                .. wrapped .. "\n\\fi\n")
+            managed = managed + 1
+            wrapping = true
+        end
+    end
+
+    if managed > 0 then
+        local coordinated = pandoc.List()
+        -- Pandoc's --include-in-header can override filter-added header metadata.
+        coordinated:insert(pandoc.RawBlock("latex",
+            "\\newsavebox{\\HOAPdfImageBox}\n\\newif\\ifHOAPdfImageStandalone\n\\raggedbottom"))
+        for i, block in ipairs(blocks) do
+            if boundaries[i] then
+                -- Reserve the unfinished wrap before restoring the normal text width.
+                coordinated:insert(pandoc.RawBlock("latex",
+                    "\\par\\ifnum\\value{WF@wrappedlines}>1\\relax\n"
+                    .. "\\vspace*{\\dimexpr\\value{WF@wrappedlines}\\baselineskip-\\baselineskip\\relax}\n"
+                    .. "\\fi\\WFclear"))
+            end
+            if insertions[i] then
+                coordinated:insert(pandoc.RawBlock("latex", insertions[i]))
+            end
+            coordinated:insert(block)
+        end
+        doc.blocks = coordinated
+    end
+    return doc
+end
+
 -- *************************************************************************
 -- Define filter with sequence
 return {traverse='topdown',
     {Meta=Meta}, -- Must be first
     {Code=Code},
-    {CodeBlock=CodeBlock},
-    {Image=Image}}
+    {Pandoc=normalize_pdf_image_figures},
+    {Image=Image},
+    {Pandoc=coordinate_pdf_layout}}

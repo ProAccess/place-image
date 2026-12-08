@@ -1,13 +1,12 @@
 # Enhanced image and caption control for Markdown
 
-The *image-placement.lua* Pandoc filter is intended to address commonly
-encountered shortcomings when displaying images and captions in
-documents created by Pandoc from markdown documents. Now you can specify
-a variety of image and caption parameters directly within markdown
-images statements. Here are two brief examples. Cut and paste them into
-your document to try them out, substituting your own images:
+The *place-image.lua* Pandoc filter addresses commonly encountered
+shortcomings when displaying images and captions in documents created by
+Pandoc from markdown documents. You can specify image and caption
+parameters directly within markdown image statements. The examples below
+illustrate the results; substitute your own images when trying them.
 
-<img src="./images-md/examples.png" style="width:100.0%" />
+<a id="fig_1"></a><p align="left"><img src="./images-md/1-px.png" width="5.0%" height="0.0px" align="left"><img src="./images-md/1-px.png" width="5.0%" height="0.0px" align="right"><span style='font-family:; font-style:plain; font-size:medium; '><span style='font-style:normal; font-weight:normal; '></span></span></p><p align="center"><img src="./images-md/examples.png" width="100.0%"></p>
 
 # What’s new in the 2026 filter
 
@@ -15,10 +14,10 @@ The 2026 version preserves the original image/caption placement
 capabilities and adds several practical enhancements for SVG workflows,
 theming, and metadata handling.
 
-If you’ve already been using this filter, think of this as a
-quality-of-life upgrade rather than a reinvention. Existing
-image/caption usage should still feel familiar, with a few useful new
-knobs to turn.
+Existing image/caption syntax remains familiar. The December update also
+changes the default PDF layout for eligible text-wrapped images; see
+[Coordinated PDF layout](#coordinated-pdf-layout) before migrating a
+document with manual wrap adjustments.
 
 ## New highlights
 
@@ -33,6 +32,17 @@ knobs to turn.
 -   Inline icon mode via image class `.inline-icon`.
 -   Improved debug control via metadata (`debug`, `verbose`),
     environment (`DEBUG`, `VERBOSE`), and Pandoc verbosity.
+-   Coordinated PDF layout that measures images and captions, reserves
+    room for preceding headings, and closes wraps before incompatible
+    blocks.
+-   Native image identifiers for cross-references, including unique Word
+    bookmark identifiers.
+-   SVG-to-PNG conversion for PDF even when no recoloring is requested,
+    and content-sensitive generated filenames.
+-   Recovery from unambiguous filename-case differences where
+    directory-listing support is available.
+-   Preserved fenced code blocks and optional flowing inline code for
+    PDF/LaTeX.
 
 The net effect: less repetitive hand-tuning, easier color consistency,
 and fewer “why is this one image being weird?” episodes.
@@ -69,6 +79,46 @@ accent_palette:
   accent-dark: "#17304e"
   accent-darker: "#12263f"
 ```
+
+## Linking to an image
+
+Give an image a unique Pandoc identifier, then link to it from the
+document:
+
+``` markdown
+See the [elections packet](#elections-packet).
+
+![Elections packet](./images-md/elections.jpg){#elections-packet width=75%}
+```
+
+Native identifiers are preferred over the older `label{name}` notation
+embedded in captions. The filter uses the identifier for image targets,
+including Word bookmarks and Markdown/GFM anchors.
+
+## SVG colors and conversion
+
+An explicit `accent_palette` can override selected shades; unspecified
+shades are derived from its `accent` color, or from `accent_color` when
+no palette base is supplied. Supported shade names include
+`accent-medium`, `accent-light`, `accent-lighter`, `accent-lightest`,
+`accent-dark`, `accent-darker`, and `accent-darkest`.
+
+For `fill`, use a supported accent token or a three- or six-digit hex
+color. Invalid fill colors produce an error rather than silently using
+the base accent. A fill-only recoloring tints the artwork while
+retaining transparency; adding `stroke_color` uses the filter’s
+fill/stroke styling path.
+
+For PDF/LaTeX, SVG images are converted to PNG, whether or not a `fill`
+option is present. Install `rsvg-convert` (librsvg), or ImageMagick’s
+`convert` as a fallback. Conversion failure is reported explicitly.
+Generated filenames include source content where applicable so that
+editing an SVG does not reuse an obsolete conversion.
+
+Use the exact spelling and letter case of image filenames. When an exact
+local path cannot be found, the filter can recover a uniquely matching
+case variant and writes a diagnostic note. This fallback requires
+Pandoc’s directory-listing API; ambiguous matches are not guessed.
 
 # Document formats supported
 
@@ -152,26 +202,26 @@ The place-image filter allows you to specify any of these parameters:
     height of the vertical caption container, should you find a caption
     failing to be contained properly, e.g., `md_cap_ht_adj=4`.
 
-The following are for PDF/LaTeX documents. PDF uses the LaTeX
-translator, which has its own algorithms that sometimes produce strange
-results. The parameters below can be used to *fix* most of these.
+The following legacy controls apply to PDF/LaTeX images outside the
+coordinated layout described below. They do not control managed images
+in coordinated mode.
 
--   close_frame – (PDF/LaTeX documents only) — Fixes occasional failure
-    by LaTeX to close the wrapping-frame below an image,
-    e.g. `close_frame=true`.
--   adjust_frame_ht – (PDF/LaTeX documents only) — Used to compensate
-    for occasional inaccurate wraps in Pandoc conversions to pdf and
-    LaTeX formats, e.g., `adjust_frame_ht=8`. It has no effect on other
-    formats.
--   pdf_anchor_strict – (PDF/LaTeX documents only) — Indicates if
-    PDF/LaTeX image may be moved automatically if too close to a
-    top/bottom margin, e.g., `pdf_anchor_strict=true`.
+-   close_frame – Inserts stretchable vertical space after a legacy
+    image, e.g. `close_frame=true`. It is not a reliable wrap-reset
+    command and can create large gaps.
+-   adjust_frame_ht – Adjusts the estimated wrap-line count by an
+    integer from -99 through 99, e.g. `adjust_frame_ht=-2`. When no
+    baseline can be estimated, the supplied value is used directly.
+-   pdf_anchor_strict – Selects strict versus movable legacy float
+    anchoring, e.g. `pdf_anchor_strict=true`.
 
 ## For headings
 
--   keep_with_next – Used with *Headings* to keep them from being
-    ‘orphaned’ at bottom of page, e.g., `keep_with_next=true`. Note, its
-    effect may be compromised if the heading is too close to an image.
+The standalone filter does not implement a general `keep_with_next`
+heading parameter. Coordinated PDF layout automatically reserves space
+for consecutive headings immediately preceding a managed image. The HOA
+application additionally uses a separate `sectionator.lua` filter for
+heading options; those options are not supplied by this repository.
 
 ## Control globally or just individually
 
@@ -330,44 +380,41 @@ For example:
 `![My caption](my-image.jpg){position=float-left cap_position=below width=50%}`
  
 
-or
-
-`My heading{keep_with_next=5}`
-
 ## Parameters you can use
 
 ### For images and captions
 
-| Parameter         | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Default | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-|:------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| width             | Image width                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 50%     | width=35%, width=200px, width=3cm, width=2.5in                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| height            | Image height. If omitted, filter may derive it from intrinsic aspect ratio when width is known.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | auto    | height=1.4in, height=120px                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| position          | Horizontal position relative to page                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | center  | Options: left, center, right, float-left, float-right; floats are text-wrapped. <br/>Examples: position=center, position=float-right                                                                                                                                                                                                                                                                                                                                                  |
-| h_padding         | Horizontal separation between image and surrounding text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 0.15in  | h_padding=0.15in, h_padding=4mm, h_padding=10px, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| v_padding         | Vertical separation between image and surrounding text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 0.15in  | v_padding=0.12in, v_padding=.3cm, v_padding=9px, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| fill              | (SVG only) Recolors SVG fill. Accepts hex values or accent tokens.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | none    | fill=#1e3a5f, fill=accent-dark, fill=accent-light                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| stroke_color      | (SVG only) Recolors SVG stroke. Accepts hex values or accent tokens.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | none    | stroke_color=#17304e, stroke_color=accent-darker                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| stroke_width      | (SVG only) Overrides SVG stroke width.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | none    | stroke_width=1, stroke_width=1.2, stroke_width=2px                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| cap_width         | Width of caption. If percent, relative to image width                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 90%     | cap_width=100%, cap_width=250px, cap_width=1in, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| cap_space         | Space between caption and image                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 0.15in  | Example: cap_space=0.12in                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| cap_position      | Caption vertical position relative to image                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | above   | Options: above, below <br/>Example: cap_position=below                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| cap_h\_position   | Caption horizontal alignment relative to image (caption itself may only be above or below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | center  | Options: left, center, right <br/>Example: cap_h\_position=left                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| cap_text_align    | Caption text alignment                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | left    | Options: left, center, right <br/>Example: cap_text_align=left                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| cap_text_size     | Allows tweak of caption text size relative to body text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | small   | Options: small, normal, large <br/>Example: cap_text_size=normal                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| cap_text_font     | If specified, font must be a registered system font; use sparingly                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |         | Options may include any system font. <br/>Examples: cap_text_font=Helvetica, cap_text_font=Arial, cap_text_font=Times, etc.                                                                                                                                                                                                                                                                                                                                                           |
-| cap_text_style    | Caption text style                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | plain   | plain, italic, bold, oblique, bold-oblique                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| cap_label         | Allows specifying a numbered custom label that appears before caption                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | none    | Options may include any string. For example, ‘cap_label=“Figure”’ will result in a label like “Figure 4”. <br/>‘cap_label=“Photo”’ will produce a label like “Photo 1”, etc. Note: You must enclose your label within quotes, e.g., “My Photo”.                                                                                                                                                                                                                                       |
-| cap_label_sep     | Allows specifying a custom separator character(s) between the numbered custom label and caption.                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |   “: ”  | By default, label and caption are separated by a colon followed by a space character, like this: <br/>“Figure 4: My caption…” <br/>Ensure you enclose your custom separator within quotes if it will contain any space character and use the underscore character to indicate the space. For example, the following shows a custom separator, a hyphen surrounded by space characters: <br/>‘cap_label_sep=“\_-\_”’ <br/>It will appear as, for example, <br/>“Photo 2 - My caption…” |
-| close_frame       | (PDF/latex documents only) — Sometimes text is improperly wrapped around a floated image, resulting in a failure to restore the original margin immediately after the image. Use this parameter *only* where such problem exists as using indiscriminately may cause unexpected results elsewhere in the document.                                                                                                                                                                                                                                                            | false   | close_frame=true                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| adjust_frame_ht   | (PDF/latex documents only) — This allows tweaking the wrap height for a wrapped image in latex/pdf formats. Sometimes latex misjudges wrap height and text may flow into the image from below or there may be too much empty space below or strange behavior with graphics that follow, even on later pages. Should this occur, you should use this directive and try specifying different equivalent line heights for that image, e.g., “10”, “15”, etc. (You also may wish to tweak the pdf/latex image width in such cases, e.g., “pdf.width=42%” instead of “width=45%.”) |         | This parameter affects *only* latex/pdf images. Examples: adjust_frame_ht=10, adjust_frame_ht=12, pdf.adjust_frame_ht=15, etc.                                                                                                                                                                                                                                                                                                                                                        |
-| pdf_anchor_strict | (PDF/latex documents only) — Indicates if pdf or latex image may be moved automatically if too close to a top/bottom margin. By default, this is set to *false*, which relaxes restrictions and allows image to be moved to accommodate normal latex page composition.                                                                                                                                                                                                                                                                                                        | false   | Examples: pdf_anchor_strict=true                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| md_cap_ht_adj     | (Markdown/gfm documents only) — Allows tweaking the height of the vertical caption container, should you find a caption failing to be contained properly. Values may be between -20 and 20.                                                                                                                                                                                                                                                                                                                                                                                   |         | Examples: md_cap_ht_adj=3, md_cap_ht_adj=-4                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Parameter         | Notes                                                                                                                                                                                       | Default                                 | Examples                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|:------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| width             | Image width                                                                                                                                                                                 | 50%                                     | width=35%, width=200px, width=3cm, width=2.5in                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| height            | Image height. If omitted, filter may derive it from intrinsic aspect ratio when width is known.                                                                                             | auto                                    | height=1.4in, height=120px                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| position          | Horizontal position relative to page                                                                                                                                                        | center                                  | Options: left, center, right, float-left, float-right; floats are text-wrapped. <br/>Examples: position=center, position=float-right                                                                                                                                                                                                                                                                                                                                                  |
+| h_padding         | Horizontal separation between image and surrounding text                                                                                                                                    | 0.15in                                  | h_padding=0.15in, h_padding=4mm, h_padding=10px, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| v_padding         | Vertical separation between image and surrounding text                                                                                                                                      | 0.15in                                  | v_padding=0.12in, v_padding=.3cm, v_padding=9px, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| fill              | (SVG only) Recolors SVG fill. Accepts hex values or accent tokens.                                                                                                                          | none                                    | fill=#1e3a5f, fill=accent-dark, fill=accent-light                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| stroke_color      | (SVG only) Recolors SVG stroke. Accepts hex values or accent tokens.                                                                                                                        | none                                    | stroke_color=#17304e, stroke_color=accent-darker                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| stroke_width      | (SVG only) Overrides SVG stroke width.                                                                                                                                                      | none                                    | stroke_width=1, stroke_width=1.2, stroke_width=2px                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| cap_width         | Width of caption. If percent, relative to image width                                                                                                                                       | 90%                                     | cap_width=100%, cap_width=250px, cap_width=1in, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| cap_space         | Space between caption and image                                                                                                                                                             | 0.15in                                  | Example: cap_space=0.12in                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| cap_position      | Caption vertical position relative to image                                                                                                                                                 | above                                   | Options: above, below <br/>Example: cap_position=below                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| cap_h\_position   | Caption horizontal alignment relative to image (caption itself may only be above or below)                                                                                                  | center                                  | Options: left, center, right <br/>Example: cap_h\_position=left                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| cap_text_align    | Caption text alignment                                                                                                                                                                      | left                                    | Options: left, center, right <br/>Example: cap_text_align=left                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| cap_text_size     | Allows tweak of caption text size relative to body text                                                                                                                                     | small                                   | Options: small, normal, large <br/>Example: cap_text_size=normal                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| cap_text_font     | If specified, font must be a registered system font; use sparingly                                                                                                                          |                                         | Options may include any system font. <br/>Examples: cap_text_font=Helvetica, cap_text_font=Arial, cap_text_font=Times, etc.                                                                                                                                                                                                                                                                                                                                                           |
+| cap_text_style    | Caption text style                                                                                                                                                                          | plain                                   | plain, italic, bold, oblique, bold-oblique                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| cap_label         | Allows specifying a numbered custom label that appears before caption                                                                                                                       | none                                    | Options may include any string. For example, ‘cap_label=“Figure”’ will result in a label like “Figure 4”. <br/>‘cap_label=“Photo”’ will produce a label like “Photo 1”, etc. Note: You must enclose your label within quotes, e.g., “My Photo”.                                                                                                                                                                                                                                       |
+| cap_label_sep     | Allows specifying a custom separator character(s) between the numbered custom label and caption.                                                                                            |   “: ”                                  | By default, label and caption are separated by a colon followed by a space character, like this: <br/>“Figure 4: My caption…” <br/>Ensure you enclose your custom separator within quotes if it will contain any space character and use the underscore character to indicate the space. For example, the following shows a custom separator, a hyphen surrounded by space characters: <br/>‘cap_label_sep=“\_-\_”’ <br/>It will appear as, for example, <br/>“Photo 2 - My caption…” |
+| close_frame       | Legacy/unmanaged PDF images only. Inserts stretchable vertical space, which can create large gaps; does not reliably clear a wrap. Ignored for managed images.                              | false                                   | close_frame=true                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| adjust_frame_ht   | Legacy/unmanaged PDF images only. Integer adjustment to the estimated wrap-line count, from -99 through 99. Used directly if no baseline can be estimated. Ignored for managed images.      | 0 adjustment when baseline is available | adjust_frame_ht=-2, pdf.adjust_frame_ht=1                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| pdf_anchor_strict | Legacy/unmanaged PDF images only. Controls whether the legacy float may move to fit the page. Ignored for managed images.                                                                   | false                                   | pdf_anchor_strict=true                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| md_cap_ht_adj     | (Markdown/gfm documents only) — Allows tweaking the height of the vertical caption container, should you find a caption failing to be contained properly. Values may be between -20 and 20. |                                         | Examples: md_cap_ht_adj=3, md_cap_ht_adj=-4                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
-### For headings
+### Document-level PDF options
 
-| Parameter      | Notes                                                                                                                                                                                                                                                                                                                                  | Default | Examples                                                                          |
-|:---------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|:----------------------------------------------------------------------------------|
-| keep_with_next | Prevents headings from being orphaned when near page bottom. If you find a heading alone, it’s usually because latex encountered an image(s) that complicated optimum page composition. In such case, use *keep_with_next* and specify a number of lines exceeding the equivalent number of lines between the heading and page bottom. | 4       | If near page bottom, e.g., `keep_with_next=5`. If farther up, `keep_with_next=30` |
+| Parameter           | Notes                                                                                                                            | Default     | Examples                  |
+|:--------------------|:---------------------------------------------------------------------------------------------------------------------------------|:------------|:--------------------------|
+| pdf_image_layout    | Top-level YAML metadata, not an image attribute. Selects coordinated or legacy PDF/LaTeX layout.                                 | coordinated | pdf_image_layout: legacy  |
+| flowing_inline_code | Top-level YAML boolean. Allows inline code to wrap at the available line width in PDF/LaTeX. Does not change fenced code blocks. | false       | flowing_inline_code: true |
 
 ## Supports header YAML *papersize* and *geometry* parameters
 
@@ -417,9 +464,7 @@ to have *LaTeX* installed. Click
 You should place your markdown document into a folder along with the
 place-image.lua pandoc filter and supporting folders.
 
-<figure>
-<img src="./images-md/files-organization.png" data-cap_position="above" data-position="center" style="width:75.0%" alt="This illustrates how your files should be organized." /><figcaption aria-hidden="true">This illustrates how your files should be organized.</figcaption>
-</figure>
+<a id="fig_2"></a><p align="left"><img src="./images-md/1-px.png" width="23.0%" height="32.4px" align="left"><img src="./images-md/1-px.png" width="23.0%" height="32.4px" align="right"><span style='font-family:; font-style:plain; font-size:medium; '><span style='font-style:normal; font-weight:normal; '>Figure 1:</span> This illustrates how your files should be organized.</span></p><p align="center"><img src="./images-md/files-organization.png" width="60.0%"></p>
 
 # Invoking filter from Pandoc
 
@@ -440,9 +485,54 @@ output:
 ---
 </code></pre>
 
+## Maintaining this documentation
+
+Edit `README-master.Rmd`, not the generated `readme.md`. The RMarkdown
+source retains Pandoc image attributes and format-specific examples that
+cannot be represented faithfully as editable GFM source. Regenerate the
+GitHub version from the repository directory (the output spelling
+matches the tracked filename):
+
+``` r
+rmarkdown::render("README-master.Rmd",
+                  output_format = "md_document",
+                  output_file = "readme.md")
+```
+
+## Inline and fenced code
+
+Fenced code blocks are left to Pandoc’s normal code-block handling. They
+are not converted into image-placement markup.
+
+For PDF/LaTeX, inline code uses the filter’s shaded monospace rendering.
+To allow it to flow within the available width rather than use the
+legacy fixed-character segmentation, add:
+
+``` yaml
+flowing_inline_code: true
+```
+
+This setting affects inline code only. A custom LaTeX template must load
+`xcolor` and define `light-gray`; the supplied templates include that
+definition.
+
+## Optional renderer integration
+
+These environment variables are intended for applications invoking
+Pandoc, not for individual image attributes:
+
+-   `HOAKIT_RSVG_BIN`, or `RSVG_BIN` as a fallback: path to the
+    `rsvg-convert` executable.
+-   `HOAKIT_PDF_IMAGE_DIR`: an existing writable directory for generated
+    PDF image assets. Keep it available until LaTeX finishes; the
+    calling application owns its cleanup.
+-   `HOAKIT_IMAGE_PALETTE`: space-separated color assignments such as
+    `accent=#1e3a5f accent-dark=#17304e`, applied after YAML palette
+    values.
+
 # Considerations for floating images in markdown/gfm documents
 
-<img src="./images-md/happy-face-doc.png" data-pdf.width="35%" data-position="float-right" data-cap_position="above" data-cap_text_align="center" data-adjust_frame_ht="15" style="width:40.0%" alt="Now you can place and caption your images and illustrations wherever and however you like!" />
+<a id="fig_3"></a><figure><img src="./images-md/happy-face-doc.png" align="right" width="40.0%"><img src="./images-md/1-px.png" width="14.4" height="86.4px" align="right"><figcaption style="margin-left:10%"><span style='font-family:; font-style:plain; font-size:medium; '><span style='font-style:normal; font-weight:normal; '>Figure 2:</span> Now you can place and caption your images and illustrations wherever and however you like!</span><br><br></figcaption></figure>
 <!-- simulated-blank-line -->
 
 Natively (without the place-image filter), Pandoc does not create
@@ -467,10 +557,10 @@ container height. Try any value between -20 and 20. For example:
 
 ## Include these packages
 
-For Pandoc conversion into LaTeX and pdf, these three package statements
-should be included in the LaTeX template file. (For your convenience,
-they already are in the “default.latex” and “eisvogel.latex” templates
-in the “templates” folder on this site.)
+For Pandoc conversion into LaTeX and PDF, the template must provide the
+required image-layout packages. The supplied templates include
+`wrapfig`, `adjustbox`, and `needspace`; custom templates should provide
+them too.
 
 `\usepackage{layouts}` allows calculating width relative to LaTeX/pdf
 page width
@@ -482,9 +572,9 @@ positioning
 
 `\usepackage{needspace}` to enable orphan protection
 
-Again, these package statements already are in the following two
-template versions included on this site, either of which you can use for
-Pandoc conversion into LaTeX/pdf documents:
+The following template versions are included on this site for Pandoc
+conversion into LaTeX/PDF documents. If you use `layouts` commands in a
+custom document, ensure that package is loaded as well:
 
 -   default.latex — The default LaTeX template by Pandoc author John
     MacFarlane, to which I added those statements.
@@ -500,42 +590,76 @@ science. Factors such as image location, caption length and proximity to
 a table can cause problems. Ensure you review the caveats and hints
 below if you plan to output to PDF/LaTeX.
 
-### Use this procedure
+### Coordinated PDF layout
 
-After creating your markdown and viewing the rendered pdf,
+Coordinated layout is the default. You can state the choice explicitly
+in top-level YAML:
 
-1.  Scan your document for floated images where wrapped text fails to
-    close around the image bottom — where blank space persists below the
-    image. Wherever you find such an image, append the
-    `close_frame=true` parameter immediately following the image
-    markdown, for example:    
-    `![My caption here](./images-md/happy-face-doc.png){width=40% position=float-right close_frame=true}`
-       
-    Otherwise, do not use *close_frame*, unless needed to avoid
-    unpleasant side-effects.
+``` yaml
+pdf_image_layout: coordinated
+```
 
-2.  After repairing unclosed floats as above, it’s not uncommon for the
-    invisible frame around a floated image — around which text is
-    wrapped — to be slightly too small or too large, causing text below
-    to be too close or too far from the image bottom. Wherever you find
-    this, use an *adjust_frame_ht* parameter and try different numbers
-    representing the number of lines equivalent to image + caption
-    height, e.g., “10”, “15”, etc., until the wrap height is correct.
-    Here’s an example of using the ‘adjust_frame_ht’ parameter:    
-    `![My caption](my-image.jpg){position=float-right width=40% cap_label="My Figure" adjust_frame_ht=12}`
+A **managed image** is a top-level paragraph’s first inline element,
+configured as `float-left` or `float-right`, and the only wrapped-image
+candidate in that paragraph. Ordinary standalone captioned images
+represented as simple Pandoc figures can also qualify. Inline icons are
+excluded.
 
-3.  Scan your rendered document for any orphaned headings (those
-    appearing by themselves — usually near a page bottom). Append the
-    *keep_with_next* parameter immediately after such a heading and try
-    various values that will advance it to the next page to rejoin text.
-    Try specifying a number representing the number of lines exceeding
-    the equivalent number of lines between the heading and page bottom:
-    perhaps ‘4’ if near page bottom, or ‘30’ if farther up. For example,
-       
-    `## This is my heading{keep_with_next=15}`
+For these images, the filter:
 
-Now, review your re-rendered document again and iterate the steps above
-if needed.
+-   Measures the image and caption and reserves space for them, nearby
+    body text, and consecutive headings immediately before the image.
+-   Uses a nonmoving wrap and closes unfinished wraps before headings,
+    lists, tables, another wrapped image, and other incompatible blocks.
+-   Falls back to a scaled, nonwrapped image when the measured image and
+    reserved space cannot fit on a page.
+-   Uses ragged-bottom pages to avoid stretching vertical gaps merely to
+    fill the page.
+
+Images inside lists or tables, paragraphs containing multiple wrapped
+images, and more complex figure structures are not managed by this pass.
+They retain the existing image-layout path. Coordinated mode is not a
+guarantee of perfect layout; review the final PDF, especially near page
+breaks.
+
+### Migrating an existing document
+
+Start with coordinated mode and keep your image widths, captions, and
+alignment settings. For managed images, `close_frame`,
+`adjust_frame_ht`, and `pdf_anchor_strict` no longer control the
+resulting layout. Those options can still matter for unmanaged images,
+so do not remove them indiscriminately.
+
+The standalone filter reserves space for preceding headings without
+needing `keep_with_next`. In the HOA application, the separate heading
+filter recognizes the internal `hoa-pdf-image-reserved` class and omits
+its duplicate reservation. Other heading filters may need equivalent
+coordination; this repository does not include that application-specific
+filter.
+
+To compare against the earlier behavior, select:
+
+``` yaml
+pdf_image_layout: legacy
+```
+
+This switches off coordinated layout for PDF/LaTeX only. It does not
+undo the SVG, cross-reference, or code-handling fixes.
+
+### Legacy and unmanaged-image adjustments
+
+For an image still using the legacy path, first try changing its width
+or moving it away from a difficult page boundary. If the wrap extends
+too far or ends too early, try a small relative line adjustment:
+
+``` markdown
+![My caption](my-image.jpg){position=float-right width=40% pdf.adjust_frame_ht=-2}
+```
+
+With an estimated wrap height, `-2` removes two lines and `1` adds one
+line; these are not total image heights. `close_frame=true` inserts
+stretchable space and may create large blank areas, so it should not be
+used as a general fix for wrapping.
 
 ### Avoiding issues
 
@@ -549,9 +673,10 @@ example:
 
 #### Avoid placing floated images too close together
 
-Whenever the Pandoc converter encounters a floated image too close to a
-top or bottom margin, it will move the image, which may unexpectedly
-cause overlap with another image; Armageddon may follow.
+In legacy mode or for unmanaged images, LaTeX may move a float near a
+page boundary and cause overlap with another image. Coordinated mode
+clears a previous wrap before starting the next managed image, but
+closely spaced images still deserve a visual check.
 
 #### Don’t place images by tables
 
@@ -562,17 +687,18 @@ A wrapped image that causes text from a table to float around it may
 cause a margin below it to change. Move or resize the image to ensure
 its bottom does not extend into a table.
 
-#### Don’t place floated image immediately before a heading.
+#### Review headings near floated images
 
-For some reason, this may cause LaTeX to lose track of margins, indents
-and its mind.
+Coordinated mode reserves preceding headings and clears wraps before
+following headings. Legacy and unmanaged images do not receive those
+protections; move or resize them when a heading separates from its text.
 
 #### Don’t override the *pdf-anchor-strict* default
 
-By default, the *pdf_anchor_strict* parameter is set to *false*, which
-allows LaTeX to move images that are too close to a top or bottom margin
-to another page. It is strongly suggested you do not override this
-parameter.
+For legacy and unmanaged images, *pdf_anchor_strict* defaults to
+*false*, allowing LaTeX to move a float to fit the page. Strict
+anchoring can cause margin collisions. Managed images use coordinated
+placement instead and ignore this setting.
 
 ### Use the format-specific *‘`pdf.`’* prefix for PDF/LaTeX image parameters
 

@@ -1,0 +1,1523 @@
+%%
+% Copyright (c) 2017 - 2021, Pascal Wagler;
+% Copyright (c) 2014 - 2021, John MacFarlane
+% Additions 11/14/2022 by George Markle to enable compatibility with place-image.lua:
+% Added usepackage{wrapfig} to use Donald Arseneau's Pandoc 'wrapfig' extension to enable wrap-around floated figures
+% Added usepackage[export]{adjustbox} to enable additional positioning
+% Added usepackage{titletoc} to enable making top section level entry boldface
+% Added 'light-gray' definition for xcolor package to enable text color
+% Added 'linkcolor definition for xcolor package to enable text color
+% Added \renewcommand\thesection{\arabic{section}}, etc. to link counters to section levels
+
+% Added \usepackage{listings} to enable backcolor for code blocks
+% Added \usepackage{needspace} to enable heading orphan protection
+
+% All rights reserved.
+%
+% Redistribution and use in source and binary forms, with or without
+% modification, are permitted provided that the following conditions
+% are met:
+%
+% - Redistributions of source code must retain the above copyright
+% notice, this list of conditions and the following disclaimer.
+%
+% - Redistributions in binary form must reproduce the above copyright
+% notice, this list of conditions and the following disclaimer in the
+% documentation and/or other materials provided with the distribution.
+%
+% - Neither the name of John MacFarlane nor the names of other
+% contributors may be used to endorse or promote products derived
+% from this software without specific prior written permission.
+%
+% THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+% "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+% LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+% FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+% COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+% INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+% BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+% LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+% CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+% LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+% ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+% POSSIBILITY OF SUCH DAMAGE.
+%%
+
+%%
+% This is the Eisvogel pandoc LaTeX template.
+%
+% For usage information and examples visit the official GitHub page:
+% https://github.com/Wandmalfarbe/pandoc-latex-template
+%%
+
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names,table}{xcolor}
+%
+\documentclass[
+  Letterpaper,
+  ,captions=tableheading
+]
+{scrbook}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{setspace}
+\setstretch{1.2}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\definecolor{default-linkcolor}{HTML}{A50000}
+\definecolor{default-filecolor}{HTML}{A50000}
+\definecolor{default-citecolor}{HTML}{4077C0}
+\definecolor{default-urlcolor}{HTML}{4077C0}
+\definecolor{linkcolor}{HTML}{114A70}	% For internal link color in pdf docs
+\definecolor{heading-color}{HTML}{114A70}	% For heading color in pdf docs
+\definecolor{light-gray}{gray}{0.95}	% For code block background
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\hypersetup{
+  pdftitle={Place-Image Pandoc Lua Filter Adds Image and Caption Control (2026 Update)},
+  pdfauthor={George Markle},
+  hidelinks,
+  breaklinks=true,
+  pdfcreator={LaTeX via pandoc with the Eisvogel template}}
+\urlstyle{same} % disable monospaced font for URLs
+\usepackage[left=1in, right=1in, top=.75in, bottom=.75in,
+footskip=1cm]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+
+% Workaround/bugfix from jannick0.
+% See https://github.com/jgm/pandoc/issues/4302#issuecomment-360669013)
+% or https://github.com/Wandmalfarbe/pandoc-latex-template/issues/2
+%
+% Redefine the verbatim environment 'Highlighting' to break long lines (with
+% the help of fvextra). Redefinition is necessary because it is unlikely that
+% pandoc includes fvextra in the default template.
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,fontsize=\small,commandchars=\\\{\}}
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+%\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+{\usepackage{footnote}
+\makesavenoteenv{longtable}
+% add backlinks to footnote references, cf. https://tex.stackexchange.com/questions/302266/make-footnote-clickable-both-ways
+\usepackage{footnotebackref}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+
+\title{Place-Image Pandoc Lua Filter Adds Image and Caption Control
+(2026 Update)}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Optional parameters provide extended control of markdown
+images and captions}
+\author{George Markle}
+\date{December 8, 2026}
+
+
+
+%%
+%% added
+%%
+
+
+%
+% for the background color of the title page
+%
+\usepackage{pagecolor}
+\usepackage{afterpage}
+\usepackage{tikz}
+
+%
+% break urls
+%
+\PassOptionsToPackage{hyphens}{url}
+
+%
+% When using babel or polyglossia with biblatex, loading csquotes is recommended
+% to ensure that quoted texts are typeset according to the rules of your main language.
+%
+\usepackage{csquotes}
+
+%
+% captions
+%
+\definecolor{caption-color}{HTML}{777777}
+\usepackage[font={stretch=1.2}, textfont={color=caption-color}, position=top, skip=4mm, labelfont=bf, singlelinecheck=false, justification=raggedright]{caption}
+\setcapindent{0em}
+
+%
+% blockquote
+%
+\definecolor{blockquote-border}{RGB}{221,221,221}
+\definecolor{blockquote-text}{RGB}{119,119,119}
+\usepackage{mdframed}
+\newmdenv[rightline=false,bottomline=false,topline=false,linewidth=3pt,linecolor=blockquote-border,skipabove=\parskip]{customblockquote}
+\renewenvironment{quote}{\begin{customblockquote}\list{}{\rightmargin=0em\leftmargin=0em}%
+\item\relax\color{blockquote-text}\ignorespaces}{\unskip\unskip\endlist\end{customblockquote}}
+
+%
+% Source Sans Pro as the de­fault font fam­ily
+% Source Code Pro for monospace text
+%
+% 'default' option sets the default
+% font family to Source Sans Pro, not \sfdefault.
+%
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % if pdftex
+    \usepackage[default]{sourcesanspro}
+  \usepackage{sourcecodepro}
+  \else % if not pdftex
+    \usepackage[default]{sourcesanspro}
+  \usepackage{sourcecodepro}
+
+  % XeLaTeX specific adjustments for straight quotes: https://tex.stackexchange.com/a/354887
+  % This issue is already fixed (see https://github.com/silkeh/latex-sourcecodepro/pull/5) but the
+  % fix is still unreleased.
+  % TODO: Remove this workaround when the new version of sourcecodepro is released on CTAN.
+  \ifxetex
+    \makeatletter
+    \defaultfontfeatures[\ttfamily]
+      { Numbers   = \sourcecodepro@figurestyle,
+        Scale     = \SourceCodePro@scale,
+        Extension = .otf }
+    \setmonofont
+      [ UprightFont    = *-\sourcecodepro@regstyle,
+        ItalicFont     = *-\sourcecodepro@regstyle It,
+        BoldFont       = *-\sourcecodepro@boldstyle,
+        BoldItalicFont = *-\sourcecodepro@boldstyle It ]
+      {SourceCodePro}
+    \makeatother
+  \fi
+  \fi
+
+%
+% heading color
+%
+\definecolor{heading-color}{RGB}{40,40,40}
+\addtokomafont{section}{\color{heading-color}}
+% When using the classes report, scrreprt, book,
+% scrbook or memoir, uncomment the following line.
+\addtokomafont{chapter}{\color{heading-color}}
+
+%
+% variables for title, author and date
+%
+\usepackage{titling}
+\title{Place-Image Pandoc Lua Filter Adds Image and Caption Control
+(2026 Update)}
+\author{George Markle}
+\date{December 8, 2026}
+
+%
+% tables
+%
+
+\definecolor{table-row-color}{HTML}{F5F5F5}
+\definecolor{table-rule-color}{HTML}{999999}
+
+%\arrayrulecolor{black!40}
+\arrayrulecolor{table-rule-color}     % color of \toprule, \midrule, \bottomrule
+\setlength\heavyrulewidth{0.3ex}      % thickness of \toprule, \bottomrule
+\renewcommand{\arraystretch}{1.3}     % spacing (padding)
+
+% TODO: This doesn't work anymore. I don't know why.
+% Reset rownum counter so that each table
+% starts with the same row colors.
+% https://tex.stackexchange.com/questions/170637/restarting-rowcolors
+%
+% Unfortunately the colored cells extend beyond the edge of the
+% table because pandoc uses @-expressions (@{}) like so:
+%
+% \begin{longtable}[]{@{}ll@{}}
+% \end{longtable}
+%
+% https://en.wikibooks.org/wiki/LaTeX/Tables#.40-expressions
+\let\oldlongtable\longtable
+\let\endoldlongtable\endlongtable
+\renewenvironment{longtable}{
+\rowcolors{3}{}{table-row-color!100}  % row color
+\oldlongtable} {
+\endoldlongtable
+\global\rownum=0\relax}
+
+%
+% remove paragraph indention
+%
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{3em}  % prevent overfull lines
+
+%
+%
+% Listings
+%
+%
+
+
+%
+% header and footer
+%
+\usepackage[headsepline,footsepline]{scrlayer-scrpage}
+
+\newpairofpagestyles{eisvogel-header-footer}{
+  \clearpairofpagestyles
+  \ihead*{Place-Image Pandoc Lua Filter Adds Image and Caption Control
+(2026 Update)}
+  \chead*{}
+  \ohead*{December 8, 2026}
+  \ifoot*{George Markle}
+  \cfoot*{}
+  \ofoot*{\thepage}
+  \addtokomafont{pageheadfoot}{\upshape}
+}
+\pagestyle{eisvogel-header-footer}
+
+\deftripstyle{ChapterStyle}{}{}{}{}{\pagemark}{}
+\renewcommand*{\chapterpagestyle}{ChapterStyle}
+
+
+%%
+%% end added
+%%
+\usepackage{needspace} % to enable orphan protection
+\usepackage{wrapfig} % must include to enable wrap around figures
+\usepackage[export]{adjustbox}  % must include to enable additional positioning
+\usepackage{listings} % must include to enable code block back color
+\usepackage{tocloft} % to allow modifying toc style
+\renewcommand\thesection{\arabic{section}.} % Link counter to section
+\renewcommand\thesubsection{\thesection\arabic{subsection}} % Link counters to subsection
+\renewcommand\thesubsubsection{\thesection\arabic{subsection}.\arabic{subsubsection}} % Link counters to subsubsection
+%\renewcommand\thesubsubsection{\thesection.\arabic{subsection}.\arabic{subsubsection}.\arabic{paragraph}} % Link counters to paragraph
+\lstdefinestyle{codestyle}{backgroundcolor=\color{light-gray}, breakatwhitespace=true, breaklines=true}
+\renewcommand{\cftsecfont}{\bfseries} % Make TOC section level bold-face
+
+\begin{document}
+
+%%
+%% begin titlepage
+%%
+\begin{titlepage}
+\newgeometry{top=2cm, right=4cm, bottom=3cm, left=4cm}
+\tikz[remember picture,overlay] \node[inner sep=0pt] at (current page.center){\includegraphics[width=\paperwidth,height=\paperheight]{images-md/title-page-background.pdf}};
+\newcommand{\colorRule}[3][black]{\textcolor[HTML]{#1}{\rule{#2}{#3}}}
+\begin{flushleft}
+\noindent
+\\[-1em]
+\color[HTML]{5F5F5F}
+\makebox[0pt][l]{\colorRule[1b75bb]{1.3\textwidth}{3pt}}
+\par
+\noindent
+
+% The titlepage with a background image has other text spacing and text size
+{
+  \setstretch{2}
+  \vfill
+  \vskip -8em
+  \noindent {\huge \textbf{\textsf{Place-Image Pandoc Lua Filter Adds
+Image and Caption Control (2026 Update)}}}
+    \vskip 1em
+  {\Large \textsf{Optional parameters provide extended control of
+markdown images and captions}}
+    \vskip 2em
+  \noindent {\Large \textsf{George Markle} \vskip 0.6em \textsf{December
+8, 2026}}
+  \vfill
+}
+
+
+\end{flushleft}
+\end{titlepage}
+\restoregeometry
+\pagenumbering{arabic} 
+
+%%
+%% end titlepage
+%%
+
+
+
+{
+\setcounter{tocdepth}{3}
+\tableofcontents
+\newpage
+}
+\newsavebox{\HOAPdfImageBox}
+\newif\ifHOAPdfImageStandalone
+\raggedbottom
+
+\section{Enhanced image and caption control for
+Markdown}\label{enhanced-image-and-caption-control-for-markdown}
+
+The \emph{place-image.lua} Pandoc filter addresses commonly encountered
+shortcomings when displaying images and captions in documents created by
+Pandoc from markdown documents. You can specify image and caption
+parameters directly within markdown image statements. The examples below
+illustrate the results; substitute your own images when trying them.
+
+\begin{center}\begin{minipage}{1.0\linewidth}\hypertarget{fig_1}{}\includegraphics[width=1.0\linewidth, center]{./images-md/examples.png}\end{minipage}\end{center}\vspace{0.15in}
+
+\section{What's new in the 2026
+filter}\label{whats-new-in-the-2026-filter}
+
+The 2026 version preserves the original image/caption placement
+capabilities and adds several practical enhancements for SVG workflows,
+theming, and metadata handling.
+
+Existing image/caption syntax remains familiar. The December update also
+changes the default PDF layout for eligible text-wrapped images; see
+\hyperref[coordinated-pdf-layout]{Coordinated PDF layout} before
+migrating a document with manual wrap adjustments.
+
+\subsection{New highlights}\label{new-highlights}
+
+\begin{itemize}
+\tightlist
+\item
+  SVG-specific styling directives:
+  \colorbox{light-gray}{\texttt{fill}}\newline
+  , \colorbox{light-gray}{\texttt{stroke\_color}}\newline
+  , and \colorbox{light-gray}{\texttt{stroke\_width}}\newline
+  .
+\item
+  New \colorbox{light-gray}{\texttt{height}}\newline
+  parameter for images, with automatic height derivation from width when
+  omitted.
+\item
+  Accent theming via YAML
+  (\colorbox{light-gray}{\texttt{accent\_color}}\newline
+  or \colorbox{light-gray}{\texttt{accent\_palette}}\newline
+  ) for consistent SVG color tokens.
+\item
+  More robust \colorbox{light-gray}{\texttt{imageplacement}}\newline
+  YAML parsing, including key/value object format.
+\item
+  Inline icon mode via image class
+  \colorbox{light-gray}{\texttt{.inline-icon}}\newline
+  .
+\item
+  Improved debug control via metadata
+  (\colorbox{light-gray}{\texttt{debug}}\newline
+  , \colorbox{light-gray}{\texttt{verbose}}\newline
+  ), environment (\colorbox{light-gray}{\texttt{DEBUG}}\newline
+  , \colorbox{light-gray}{\texttt{VERBOSE}}\newline
+  ), and Pandoc verbosity.
+\item
+  Coordinated PDF layout that measures images and captions, reserves
+  room for preceding headings, and closes wraps before incompatible
+  blocks.
+\item
+  Native image identifiers for cross-references, including unique Word
+  bookmark identifiers.
+\item
+  SVG-to-PNG conversion for PDF even when no recoloring is requested,
+  and content-sensitive generated filenames.
+\item
+  Recovery from unambiguous filename-case differences where
+  directory-listing support is available.
+\item
+  Preserved fenced code blocks and optional flowing inline code for
+  PDF/LaTeX.
+\end{itemize}
+
+The net effect: less repetitive hand-tuning, easier color consistency,
+and fewer ``why is this one image being weird?'' episodes.
+
+\subsection{Quick examples for the new
+features}\label{quick-examples-for-the-new-features}
+
+The snippets below are intended to be copy/paste-friendly so you can
+test each feature quickly in your own document.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AlertTok{![County map](./images{-}md/county{-}map.svg)}\NormalTok{\{width=48\% fill=\#1e3a5f\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AlertTok{![Boundary](./images{-}md/boundary.svg)}\NormalTok{\{width=52\% fill=accent{-}light stroke\_color=accent{-}dark stroke\_width=1.2\}}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Board vote }\AlertTok{![](./images{-}md/check.svg)}\NormalTok{\{.inline{-}icon width=0.18in fill=accent{-}dark\} passed unanimously.}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{accent\_color}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#1e3a5f"}
+\end{Highlighting}
+\end{Shaded}
+
+or
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{accent\_palette}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{accent}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#1e3a5f"}
+\AttributeTok{  }\FunctionTok{accent{-}medium}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#2b527f"}
+\AttributeTok{  }\FunctionTok{accent{-}light}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#4f7399"}
+\AttributeTok{  }\FunctionTok{accent{-}lighter}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#7390b0"}
+\AttributeTok{  }\FunctionTok{accent{-}dark}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#17304e"}
+\AttributeTok{  }\FunctionTok{accent{-}darker}\KeywordTok{:}\AttributeTok{ }\StringTok{"\#12263f"}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Linking to an image}\label{linking-to-an-image}
+
+Give an image a unique Pandoc identifier, then link to it from the
+document:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{See the }\CommentTok{[}\OtherTok{elections packet}\CommentTok{](\#elections{-}packet)}\NormalTok{.}
+
+\AlertTok{![Elections packet](./images{-}md/elections.jpg)}\NormalTok{\{\#elections{-}packet width=75\%\}}
+\end{Highlighting}
+\end{Shaded}
+
+Native identifiers are preferred over the older
+\colorbox{light-gray}{\texttt{label\{name\}}}\newline
+notation embedded in captions. The filter uses the identifier for image
+targets, including Word bookmarks and Markdown/GFM anchors.
+
+\subsection{SVG colors and conversion}\label{svg-colors-and-conversion}
+
+An explicit \colorbox{light-gray}{\texttt{accent\_palette}}\newline
+can override selected shades; unspecified shades are derived from its
+\colorbox{light-gray}{\texttt{accent}}\newline
+color, or from \colorbox{light-gray}{\texttt{accent\_color}}\newline
+when no palette base is supplied. Supported shade names include
+\colorbox{light-gray}{\texttt{accent-medium}}\newline
+, \colorbox{light-gray}{\texttt{accent-light}}\newline
+, \colorbox{light-gray}{\texttt{accent-lighter}}\newline
+, \colorbox{light-gray}{\texttt{accent-lightest}}\newline
+, \colorbox{light-gray}{\texttt{accent-dark}}\newline
+, \colorbox{light-gray}{\texttt{accent-darker}}\newline
+, and \colorbox{light-gray}{\texttt{accent-darkest}}\newline
+.
+
+For \colorbox{light-gray}{\texttt{fill}}\newline
+, use a supported accent token or a three- or six-digit hex color.
+Invalid fill colors produce an error rather than silently using the base
+accent. A fill-only recoloring tints the artwork while retaining
+transparency; adding
+\colorbox{light-gray}{\texttt{stroke\_color}}\newline
+uses the filter's fill/stroke styling path.
+
+For PDF/LaTeX, SVG images are converted to PNG, whether or not a
+\colorbox{light-gray}{\texttt{fill}}\newline
+option is present. Install
+\colorbox{light-gray}{\texttt{rsvg-convert}}\newline
+(librsvg), or ImageMagick's
+\colorbox{light-gray}{\texttt{convert}}\newline
+as a fallback. Conversion failure is reported explicitly. Generated
+filenames include source content where applicable so that editing an SVG
+does not reuse an obsolete conversion.
+
+Use the exact spelling and letter case of image filenames. When an exact
+local path cannot be found, the filter can recover a uniquely matching
+case variant and writes a diagnostic note. This fallback requires
+Pandoc's directory-listing API; ambiguous matches are not guessed.
+
+\section{Document formats supported}\label{document-formats-supported}
+
+It is assumed you already have installed Pandoc. If not, information is
+provided \href{https://pandoc.org/installing.html}{here}.
+
+Currently this filter supports Pandoc conversion of markdown documents
+to
+
+\begin{itemize}
+\tightlist
+\item
+  html --- For web
+\item
+  docx --- For MS Word documents
+\item
+  pdf --- For convenient document exchange. If you intend to create pdf
+  or LaTeX documents, you will need to have \emph{LaTeX} installed.
+  Click \href{https://www.latex-project.org/get/}{here} for more
+  information. The
+  `\href{https://www.ctan.org/pkg/wrapfig?lang=en}{wrapfig}' package is
+  required for text-wrap. (For using with PDF/LaTeX docs, see
+  \emph{\hyperref[using-wrapfig]{Special considerations for floated
+  images in latex/pdf documents}}, below.)
+\item
+  latex --- For typesetting and pdf conversion.
+\item
+  epub --- For commonly available e-published format
+\item
+  gfm --- For creating Github-flavored markdown
+  \colorbox{light-gray}{\texttt{.md}}\newline
+  files (limited support). Although Github filters out most attributes,
+  this filter does provide limited capability for sizing and positioning
+  graphics and captions to left, right and center. If you are viewing
+  this via a github Readme.md file, it was created with Pandoc using
+  this place-image lua filter.
+\end{itemize}
+
+\subsubsection{Example file included}\label{example-file-included}
+
+The master document used to create this \emph{gfm} markdown readme.md is
+named \textbf{README-master.Rmd}. (Although it is in the \emph{R} flavor
+of markdown, it is substantially identical to a \emph{.md} format.) It
+is included in the github repository so you can view how the YAML
+headers are set up for the various output formats and how both global
+and individual image parameters are set.
+
+\section{Parameters you can control}\label{parameters-you-can-control}
+
+The place-image filter allows you to specify any of these parameters:
+
+\subsection{For images and captions}\label{for-images-and-captions}
+
+\begin{itemize}
+\tightlist
+\item
+  width -- Image width, e.g.,
+  \colorbox{light-gray}{\texttt{width=40\%}}\newline
+\item
+  height -- Image height. If omitted, the filter may auto-derive it from
+  width and intrinsic ratio.
+\item
+  position -- Horizontal position on page
+  (\colorbox{light-gray}{\texttt{left}}\newline
+  , \colorbox{light-gray}{\texttt{center}}\newline
+  , \colorbox{light-gray}{\texttt{right}}\newline
+  , \colorbox{light-gray}{\texttt{float-left}}\newline
+  , \colorbox{light-gray}{\texttt{float-right}}\newline
+  ). For example,
+  \colorbox{light-gray}{\texttt{position=float-right}}\newline
+  Floats are text-wrapped.)
+\item
+  h\_padding, v\_padding -- Padding between image, caption and
+  surrounding text, e.g.,
+  \colorbox{light-gray}{\texttt{v\_padding=15px}}\newline
+\item
+  fill -- (SVG only) Recolors SVG fill. Can be hex (e.g.,
+  \colorbox{light-gray}{\texttt{fill=\#1e3a5f}}\newline
+  ) or accent token (e.g.,
+  \colorbox{light-gray}{\texttt{fill=accent-dark}}\newline
+  ).
+\item
+  stroke\_color -- (SVG only) Recolors SVG stroke. Can be hex or accent
+  token.
+\item
+  stroke\_width -- (SVG only) Overrides SVG stroke width.
+\item
+  cap\_width -- Width of caption text. If expressed as percent, will be
+  relative to image width, e.g.,
+  \colorbox{light-gray}{\texttt{cap\_width=95\%}}\newline
+\item
+  cap\_space -- Space between caption and image, e.g.,
+  \colorbox{light-gray}{\texttt{cap\_space=10px}}\newline
+\item
+  cap\_position -- Vertical position relative to image:
+  \colorbox{light-gray}{\texttt{above}}\newline
+  or \colorbox{light-gray}{\texttt{below}}\newline
+  . Default is \colorbox{light-gray}{\texttt{above}}\newline
+  . \colorbox{light-gray}{\texttt{cap\_position=above}}\newline
+\item
+  cap\_h\_position -- horizontal position of caption block relative to
+  image (\colorbox{light-gray}{\texttt{left}}\newline
+  , \colorbox{light-gray}{\texttt{center}}\newline
+  , \colorbox{light-gray}{\texttt{right}}\newline
+  ). For example,
+  \colorbox{light-gray}{\texttt{cap\_h\_position=right}}\newline
+  Default is \colorbox{light-gray}{\texttt{center}}\newline
+  .
+\item
+  cap\_text\_align -- If specified:
+  \colorbox{light-gray}{\texttt{left}}\newline
+  , \colorbox{light-gray}{\texttt{center}}\newline
+  , \colorbox{light-gray}{\texttt{right}}\newline
+  , e.g.~\colorbox{light-gray}{\texttt{cap\_text\_align=center}}\newline
+\item
+  cap\_text\_size -- If specified:
+  \colorbox{light-gray}{\texttt{small}}\newline
+  , \colorbox{light-gray}{\texttt{normal}}\newline
+  , \colorbox{light-gray}{\texttt{large}}\newline
+  . Default is normal. For example,
+  \colorbox{light-gray}{\texttt{cap\_text\_size=small}}\newline
+  .
+\item
+  cap\_text\_font -- If specified, font must be among system fonts.
+\item
+  cap\_text\_style -- If specified:
+  \colorbox{light-gray}{\texttt{plain}}\newline
+  , \colorbox{light-gray}{\texttt{italic}}\newline
+  , \colorbox{light-gray}{\texttt{bold}}\newline
+  , \colorbox{light-gray}{\texttt{bold-oblique}}\newline
+  , \colorbox{light-gray}{\texttt{bold-italic}}\newline
+  . Default is \colorbox{light-gray}{\texttt{plain}}\newline
+  .
+\item
+  cap\_label -- If specified, can be any, e.g., ``Figure'', ``Photo'',
+  ``My Fantastic Table'', etc. Number following label will be respective
+  to the label.
+\item
+  cap\_label\_style -- If specified:
+  \colorbox{light-gray}{\texttt{plain}}\newline
+  , \colorbox{light-gray}{\texttt{italic}}\newline
+  , \colorbox{light-gray}{\texttt{bold}}\newline
+  , \colorbox{light-gray}{\texttt{bold-oblique``, bold-italic}}\newline
+  . Default is \colorbox{light-gray}{\texttt{plain}}\newline
+  .
+\item
+  cap\_label\_sep -- If specified, indicates separator between caption
+  label number and caption. A space character should be represented by
+  an underscore character (``\colorbox{light-gray}{\texttt{\_}}\newline
+  ''). For example, for a label like
+  \colorbox{light-gray}{\texttt{"Figure 2: My caption"}}\newline
+  you would indicate the separator as
+  \colorbox{light-gray}{\texttt{":\_"}}\newline
+  .
+\item
+  md\_cap\_ht\_adj -- (Markdown/gfm documents only) --- Allows tweaking
+  the height of the vertical caption container, should you find a
+  caption failing to be contained properly, e.g.,
+  \colorbox{light-gray}{\texttt{md\_cap\_ht\_adj=4}}\newline
+  .
+\end{itemize}
+
+The following legacy controls apply to PDF/LaTeX images outside the
+coordinated layout described below. They do not control managed images
+in coordinated mode.
+
+\begin{itemize}
+\tightlist
+\item
+  close\_frame -- Inserts stretchable vertical space after a legacy
+  image, e.g.~\colorbox{light-gray}{\texttt{close\_frame=true}}\newline
+  . It is not a reliable wrap-reset command and can create large gaps.
+\item
+  adjust\_frame\_ht -- Adjusts the estimated wrap-line count by an
+  integer from -99 through 99,
+  e.g.~\colorbox{light-gray}{\texttt{adjust\_frame\_ht=-2}}\newline
+  . When no baseline can be estimated, the supplied value is used
+  directly.
+\item
+  pdf\_anchor\_strict -- Selects strict versus movable legacy float
+  anchoring,
+  e.g.~\colorbox{light-gray}{\texttt{pdf\_anchor\_strict=true}}\newline
+  .
+\end{itemize}
+
+\subsection{For headings}\label{for-headings}
+
+The standalone filter does not implement a general
+\colorbox{light-gray}{\texttt{keep\_with\_next}}\newline
+heading parameter. Coordinated PDF layout automatically reserves space
+for consecutive headings immediately preceding a managed image. The HOA
+application additionally uses a separate
+\colorbox{light-gray}{\texttt{sectionator.lua}}\newline
+filter for heading options; those options are not supplied by this
+repository.
+
+\subsection{Control globally or just
+individually}\label{control-globally-or-just-individually}
+
+This filter lets you specify display of images in two ways: (1) for each
+image and (2) for all images, globally.
+
+\subsubsection{\texorpdfstring{You can specify params for each
+\hyperref[image_specific]{specific
+image}}{You can specify params for each specific image}}\label{you-can-specify-params-for-each-specific-image}
+
+Each markdown image statement can include desired parameters, which will
+override any default or global parameters. For example, you can specify
+an image width, its caption label and caption position like this:
+
+\colorbox{light-gray}{\texttt{![My caption](my-image.jpg)\{width=2.5in cap\_label="My }}\newline
+\colorbox{light-gray}{\texttt{Figure" cap\_position=above\}}}\newline
+
+\subsubsection{\texorpdfstring{\ldots{} or globally, for \emph{all}
+images}{\ldots{} or globally, for all images}}\label{or-globally-for-all-images}
+
+You can affect all images within a global
+``\hyperref[global-params]{imageplacement}'' statement in the YAML Meta
+section at the top of the markdown document, e.g.,
+
+\colorbox{light-gray}{\texttt{imageplacement: width=45\%, cap\_label="My Figure", }}\newline
+\colorbox{light-gray}{\texttt{cap\_position=above}}\newline
+
+In the 2026 filter, you may also use YAML object form, which is often
+easier to maintain:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{imageplacement}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{width}\KeywordTok{:}\AttributeTok{ 45\%}
+\AttributeTok{  }\FunctionTok{position}\KeywordTok{:}\AttributeTok{ float{-}right}
+\AttributeTok{  }\FunctionTok{cap\_label}\KeywordTok{:}\AttributeTok{ Figure}
+\AttributeTok{  }\FunctionTok{cap\_label\_sep}\KeywordTok{:}\AttributeTok{ }\StringTok{":\_"}
+\AttributeTok{  }\FunctionTok{pdf.width}\KeywordTok{:}\AttributeTok{ 38\%}
+\end{Highlighting}
+\end{Shaded}
+
+This object form is usually easier to read and edit than long
+comma-separated strings, especially once you add multiple
+format-specific overrides.
+
+\subsubsection{You can even specify different image params for different
+document
+types}\label{you-can-even-specify-different-image-params-for-different-document-types}
+
+You can preface any parameter with a document format identifier and that
+parameter will override any default or other image parameter for that
+document type. For example, the following will set the image width at
+50\% of page width for any supported format except pdf and docx images,
+which will be sized separately:
+
+\colorbox{light-gray}{\texttt{![My caption](my-image.jpg)\{position=float-right width=50\% }}\newline
+\colorbox{light-gray}{\texttt{pdf.width=40\% docx.width=45\%\}}}\newline
+
+Supported document format identifiers include the following:
+
+\begin{itemize}
+\tightlist
+\item
+  html. --- For web
+\item
+  docx. --- For MS Word documents
+\item
+  pdf. --- For convenient document exchange
+\item
+  latex. --- For typesetting and pdf conversion
+\item
+  epub. --- For commonly available e-published format
+\item
+  gfm. --- For creating Github-flavored markdown
+  \colorbox{light-gray}{\texttt{.md}}\newline
+  files (limited support)
+\end{itemize}
+
+\subsection{Parameters for a specific image}\label{image_specific}
+
+Parameters in \emph{specific image} statements must \emph{not} be
+separated by commas; doing so will cause Pandoc to throw up in its
+mouth, with unexpected results. (This contrasts with how global
+parameters must be separated \emph{with} commas within the YAML Meta
+statement. I know, I know --- but that's out of my control.)
+
+The following illustrates how to easily size a specific image to 45\% of
+page width, float it to the right with text wrapped around it, and place
+the caption \emph{below} (rather than above) the image.
+
+\colorbox{light-gray}{\texttt{![My caption](my-image.jpg)\{width=45\% position=float-right }}\newline
+\colorbox{light-gray}{\texttt{cap\_position=below\}}}\newline
+
+These and other available parameters are
+\hyperref[commands-table]{listed below}.
+
+\subsection{\texorpdfstring{Global parameters applying to \emph{all} doc
+images}{Global parameters applying to all doc images}}\label{global-params}
+
+Note, global parameters must be separated \emph{with} commas within the
+global YAML Meta imageplacement statement at the top of the markdown
+document, for example,
+
+\colorbox{light-gray}{\texttt{imageplacement: cap\_label="Figure", cap\_label\_sep=":\_"}}\newline
+
+Global parameter(s) apply to \emph{all} images or any parameter not
+otherwise specified in a specific image statement. For example, you may
+wish to include a standard label for all images, such as ``My Figure
+1:'' to precede each image caption. You can accomplish this with this
+`imageplacement' statement in your YAML header:
+
+This will cause every image to be preceded by the label ``My Figure''
+followed by a space and sequence number particular to the label. The
+parameter line
+
+\colorbox{light-gray}{\texttt{cap\_label\_sep=":\_"}}\newline
+
+will cause a colon and space to separate that from the caption, as in
+``My Figure 3: This is my caption\ldots{}''
+
+You can cause the label to be bold face by adding the
+``cap\_label\_style'' parameter, for example,
+
+\colorbox{light-gray}{\texttt{imageplacement: cap\_label="My Figure", cap\_label\_sep=":\_", }}\newline
+\colorbox{light-gray}{\texttt{cap\_label\_style=bold}}\newline
+
+This would produce a caption like this: ``\textbf{My Figure 3:} This is
+my caption\ldots{}''
+
+\begin{quote}
+Note 1 --- If you use legacy one-line
+\colorbox{light-gray}{\texttt{imageplacement}}\newline
+string syntax, parameters should be separated by commas. In the 2026
+filter, YAML object form is also supported and is generally the safer,
+easier-to-maintain approach.
+\end{quote}
+
+\begin{quote}
+Note 2 --- Note the ``cap\_label\_sep'' parameter of ``:\_''. The
+underscore character following the colon indicates a space ``~''
+character. This is because an actual space character in a YAML parameter
+string also can cause a ``scan'' error. Therefore, use the ``\_''
+underscore character to indicate a space.
+\end{quote}
+
+\section{Image parameter details}\label{commands-table}
+
+Below is a table of parameters you can include. Wherever a size
+dimension is required, the number must be followed immediately by one of
+``\%'', ``in'', ``cm'', ``mm'' or ``px''. (Ensure there are no spaces
+between the number and dimension, e.g., ``350px''. ``350 px'' may
+produce unexpected results.)
+
+\begin{itemize}
+\tightlist
+\item
+  \% --- percentage of parent width
+\item
+  in --- inches
+\item
+  cm --- centimeters
+\item
+  mm --- millimeters
+\item
+  px --- pixels (at 96 per-inch)
+\end{itemize}
+
+Parameters appear between curly brackets (`\{ \}') immediately after a
+markdown element; they may be placed in any order, separated by a space.
+For example:
+
+\colorbox{light-gray}{\texttt{![My caption](my-image.jpg)\{position=float-left cap\_position=below }}\newline
+\colorbox{light-gray}{\texttt{width=50\%\}}}\newline
+~
+
+\subsection{Parameters you can use}\label{parameters-you-can-use}
+
+\subsubsection{For images and captions}\label{for-images-and-captions-1}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1837}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4082}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1020}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3061}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Parameter
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Notes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Default
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Examples
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+width & Image width & 50\% & width=35\%, width=200px, width=3cm,
+width=2.5in \\
+height & Image height. If omitted, filter may derive it from intrinsic
+aspect ratio when width is known. & auto & height=1.4in, height=120px \\
+position & Horizontal position relative to page & center & Options:
+left, center, right, float-left, float-right; floats are text-wrapped.
+Examples: position=center, position=float-right \\
+h\_padding & Horizontal separation between image and surrounding text &
+0.15in & h\_padding=0.15in, h\_padding=4mm, h\_padding=10px, etc. \\
+v\_padding & Vertical separation between image and surrounding text &
+0.15in & v\_padding=0.12in, v\_padding=.3cm, v\_padding=9px, etc. \\
+fill & (SVG only) Recolors SVG fill. Accepts hex values or accent
+tokens. & none & fill=\#1e3a5f, fill=accent-dark, fill=accent-light \\
+stroke\_color & (SVG only) Recolors SVG stroke. Accepts hex values or
+accent tokens. & none & stroke\_color=\#17304e,
+stroke\_color=accent-darker \\
+stroke\_width & (SVG only) Overrides SVG stroke width. & none &
+stroke\_width=1, stroke\_width=1.2, stroke\_width=2px \\
+cap\_width & Width of caption. If percent, relative to image width &
+90\% & cap\_width=100\%, cap\_width=250px, cap\_width=1in, etc. \\
+cap\_space & Space between caption and image & 0.15in & Example:
+cap\_space=0.12in \\
+cap\_position & Caption vertical position relative to image & above &
+Options: above, below Example: cap\_position=below \\
+cap\_h\_position & Caption horizontal alignment relative to image
+(caption itself may only be above or below) & center & Options: left,
+center, right Example: cap\_h\_position=left \\
+cap\_text\_align & Caption text alignment & left & Options: left,
+center, right Example: cap\_text\_align=left \\
+cap\_text\_size & Allows tweak of caption text size relative to body
+text & small & Options: small, normal, large Example:
+cap\_text\_size=normal \\
+cap\_text\_font & If specified, font must be a registered system font;
+use sparingly & & Options may include any system font. Examples:
+cap\_text\_font=Helvetica, cap\_text\_font=Arial, cap\_text\_font=Times,
+etc. \\
+cap\_text\_style & Caption text style & plain & plain, italic, bold,
+oblique, bold-oblique \\
+cap\_label & Allows specifying a numbered custom label that appears
+before caption & none & Options may include any string. For example,
+`cap\_label=``Figure''\,' will result in a label like ``Figure 4''.
+`cap\_label=``Photo''\,' will produce a label like ``Photo 1'', etc.
+Note: You must enclose your label within quotes, e.g., ``My Photo''. \\
+cap\_label\_sep~~ & Allows specifying a custom separator character(s)
+between the numbered custom label and caption. & ~~``:~'' & By default,
+label and caption are separated by a colon followed by a space
+character, like this: ``Figure 4: My caption\ldots{}'' Ensure you
+enclose your custom separator within quotes if it will contain any space
+character and use the underscore character to indicate the space. For
+example, the following shows a custom separator, a hyphen surrounded by
+space characters: `cap\_label\_sep=``\_-\_''\,' It will appear as, for
+example, ``Photo 2 - My caption\ldots{}'' \\
+close\_frame & Legacy/unmanaged PDF images only. Inserts stretchable
+vertical space, which can create large gaps; does not reliably clear a
+wrap. Ignored for managed images. & false & close\_frame=true \\
+adjust\_frame\_ht & Legacy/unmanaged PDF images only. Integer adjustment
+to the estimated wrap-line count, from -99 through 99. Used directly if
+no baseline can be estimated. Ignored for managed images. & 0 adjustment
+when baseline is available & adjust\_frame\_ht=-2,
+pdf.adjust\_frame\_ht=1 \\
+pdf\_anchor\_strict & Legacy/unmanaged PDF images only. Controls whether
+the legacy float may move to fit the page. Ignored for managed images. &
+false & pdf\_anchor\_strict=true \\
+md\_cap\_ht\_adj & (Markdown/gfm documents only) --- Allows tweaking the
+height of the vertical caption container, should you find a caption
+failing to be contained properly. Values may be between -20 and 20. & &
+Examples: md\_cap\_ht\_adj=3, md\_cap\_ht\_adj=-4 \\
+\end{longtable}
+}
+
+\subsubsection{Document-level PDF
+options}\label{document-level-pdf-options}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1837}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4082}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1020}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3061}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Parameter
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Notes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Default
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Examples
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+pdf\_image\_layout & Top-level YAML metadata, not an image attribute.
+Selects coordinated or legacy PDF/LaTeX layout. & coordinated &
+pdf\_image\_layout: legacy \\
+flowing\_inline\_code & Top-level YAML boolean. Allows inline code to
+wrap at the available line width in PDF/LaTeX. Does not change fenced
+code blocks. & false & flowing\_inline\_code: true \\
+\end{longtable}
+}
+
+\subsection{\texorpdfstring{Supports header YAML \emph{papersize} and
+\emph{geometry}
+parameters}{Supports header YAML papersize and geometry parameters}}\label{supports-header-yaml-papersize-and-geometry-parameters}
+
+Papersize can be specified as any of
+
+\begin{itemize}
+\tightlist
+\item
+  letter
+\item
+  legal
+\item
+  ledger
+\item
+  tabloid
+\item
+  executive
+\item
+  ansi c
+\item
+  ansi d
+\item
+  ansi e
+\item
+  a0
+\item
+  a1
+\item
+  a2
+\item
+  a3
+\item
+  a4
+\item
+  a5
+\item
+  a6
+\item
+  a7
+\item
+  a8
+\end{itemize}
+
+For example
+
+\begin{verbatim}
+---  
+title: "Plan for Controlling Weather"
+papersize: "letter"
+geometry: "left=1in, right=1in, top=.75in, bottom=.75in, footskip=1cm"
+output:
+  pdf_document:
+    template: "./templates/eisvogel.latex"
+    pandoc_args: ["--lua-filter=place-image.lua"]
+params:
+  author: Your Name
+---
+\end{verbatim}
+
+\section{Setting up to use}\label{setting-up-to-use}
+
+It is assumed the user already has installed Pandoc. If not, information
+is provided \href{https://pandoc.org/installing.html}{here}.
+
+If you intend to also create pdf or LaTeX documents, you will also need
+to have \emph{LaTeX} installed. Click
+\href{https://www.latex-project.org/get/}{here} for more information.
+
+You should place your markdown document into a folder along with the
+place-image.lua pandoc filter and supporting folders.
+
+\begin{figure}
+\centering
+\begin{center}\begin{minipage}{0.6\linewidth}\vspace{0.15in}\begin{minipage}{0.05\linewidth}{~}\end{minipage}\begin{minipage}{0.9\linewidth}\raggedright{{\normalsize{{Figure 1:} This illustrates how your files should be organized.}}}\end{minipage}\begin{minipage}{0\linewidth}{~}\end{minipage}\vspace{0.15in}\linebreak\hypertarget{fig_2}{}\includegraphics[width=1.0\linewidth, center]{./images-md/files-organization.png}\end{minipage}\end{center}\vspace{0.15in}
+\caption{This illustrates how your files should be organized.}
+\end{figure}
+
+\section{Invoking filter from Pandoc}\label{invoking-filter-from-pandoc}
+
+This filter can be invoked on the command line with the ``--lua-filter''
+option, e.g., ``-\/-lua-filter=place-image.lua''. An example might be
+
+\colorbox{light-gray}{\texttt{pandoc -f markdown -t html myfile.md -o myfile.html }}\newline
+\colorbox{light-gray}{\texttt{--css=./css-md/mdstyles.css --template=templates/default.html5 }}\newline
+\colorbox{light-gray}{\texttt{--lua-filter=./place-image.lua -s}}\newline
+
+Alternatively, if you are working within an environment like R-Studio
+that runs Pandoc, it may be included in the YAML header, for example,
+
+\subsection{Maintaining this
+documentation}\label{maintaining-this-documentation}
+
+Edit \colorbox{light-gray}{\texttt{README-master.Rmd}}\newline
+, not the generated \colorbox{light-gray}{\texttt{readme.md}}\newline
+. The RMarkdown source retains Pandoc image attributes and
+format-specific examples that cannot be represented faithfully as
+editable GFM source. Regenerate the GitHub version from the repository
+directory (the output spelling matches the tracked filename):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{rmarkdown}\SpecialCharTok{::}\FunctionTok{render}\NormalTok{(}\StringTok{"README{-}master.Rmd"}\NormalTok{,}
+                  \AttributeTok{output\_format =} \StringTok{"md\_document"}\NormalTok{,}
+                  \AttributeTok{output\_file =} \StringTok{"readme.md"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Inline and fenced code}\label{inline-and-fenced-code}
+
+Fenced code blocks are left to Pandoc's normal code-block handling. They
+are not converted into image-placement markup.
+
+For PDF/LaTeX, inline code uses the filter's shaded monospace rendering.
+To allow it to flow within the available width rather than use the
+legacy fixed-character segmentation, add:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{flowing\_inline\_code}\KeywordTok{:}\AttributeTok{ }\CharTok{true}
+\end{Highlighting}
+\end{Shaded}
+
+This setting affects inline code only. A custom LaTeX template must load
+\colorbox{light-gray}{\texttt{xcolor}}\newline
+and define \colorbox{light-gray}{\texttt{light-gray}}\newline
+; the supplied templates include that definition.
+
+\subsection{Optional renderer
+integration}\label{optional-renderer-integration}
+
+These environment variables are intended for applications invoking
+Pandoc, not for individual image attributes:
+
+\begin{itemize}
+\tightlist
+\item
+  \colorbox{light-gray}{\texttt{HOAKIT\_RSVG\_BIN}}\newline
+  , or \colorbox{light-gray}{\texttt{RSVG\_BIN}}\newline
+  as a fallback: path to the
+  \colorbox{light-gray}{\texttt{rsvg-convert}}\newline
+  executable.
+\item
+  \colorbox{light-gray}{\texttt{HOAKIT\_PDF\_IMAGE\_DIR}}\newline
+  : an existing writable directory for generated PDF image assets. Keep
+  it available until LaTeX finishes; the calling application owns its
+  cleanup.
+\item
+  \colorbox{light-gray}{\texttt{HOAKIT\_IMAGE\_PALETTE}}\newline
+  : space-separated color assignments such as
+  \colorbox{light-gray}{\texttt{accent=\#1e3a5f accent-dark=\#17304e}}\newline
+  , applied after YAML palette values.
+\end{itemize}
+
+\sbox{\HOAPdfImageBox}{\begin{minipage}{0.35\linewidth}\begin{flushright}\begin{minipage}{1.0\linewidth}\vspace{0in}\begin{minipage}{0.05\linewidth}{~}\end{minipage}\begin{minipage}{0.9\linewidth}\centering{{\normalsize{{Figure 2:} Now you can place and caption your images and illustrations wherever and however you like!}}}\end{minipage}\begin{minipage}{0\linewidth}{~}\end{minipage}\vspace{0.15in}\linebreak\hypertarget{fig_3}{}\includegraphics[width=1.0\linewidth]{./images-md/happy-face-doc.png}\end{minipage}\end{flushright}\end{minipage}}
+\HOAPdfImageStandalonefalse
+\ifdim\dimexpr\ht\HOAPdfImageBox+\dp\HOAPdfImageBox+10\baselineskip\relax>\textheight
+\HOAPdfImageStandalonetrue
+\ifdim\textheight<12\baselineskip
+\PackageError{hoakit}{Insufficient page height for an image and its headings}{}
+\else
+\sbox{\HOAPdfImageBox}{\resizebox*{!}{\dimexpr\textheight-12\baselineskip\relax}{\usebox{\HOAPdfImageBox}}}
+\fi
+\fi
+\Needspace*{\dimexpr\ht\HOAPdfImageBox+\dp\HOAPdfImageBox+10\baselineskip\relax}
+
+\section{Considerations for floating images in markdown/gfm
+documents}\label{using-md}
+
+\ifHOAPdfImageStandalone\noindent\usebox{\HOAPdfImageBox}\par\else
+\setlength{\columnsep}{0.15in}\begin{wrapfigure}{r}{0.35\linewidth}\centering\vspace{-\intextsep}\ifdim\pagetotal>0pt\vspace{-\intextsep}\fi\begin{flushright}\begin{minipage}{1.0\linewidth}\vspace{0in}\begin{minipage}{0.05\linewidth}{~}\end{minipage}\begin{minipage}{0.9\linewidth}\centering{{\normalsize{{Figure 2:} Now you can place and caption your images and illustrations wherever and however you like!}}}\end{minipage}\begin{minipage}{0\linewidth}{~}\end{minipage}\vspace{0.15in}\linebreak\hypertarget{fig_3}{}\includegraphics[width=1.0\linewidth]{./images-md/happy-face-doc.png}\end{minipage}\end{flushright}\vspace{-\dimexpr\intextsep+.5\baselineskip\relax}\end{wrapfigure}\vspace{0.15in}
+\fi
+
+Natively (without the place-image filter), Pandoc does not create
+floated images for markdown documents and some \emph{flavors} of
+markdown further limit image and caption formatting. The place-image
+filter does allow images to be floated with most markdown \emph{flavors}
+but with some limitations.
+
+Any captions for floated images may appear only alongside, rather than
+above or below. Also, precise spacing with \emph{v-padding} and
+\emph{h-padding} may be disabled.
+
+Should you find a caption failing to be contained properly, the
+parameter \emph{md\_cap\_ht\_adj} is provided to allow tweaking the
+invisible container height. Try any value between -20 and 20. For
+example:
+
+\colorbox{light-gray}{\texttt{md\_cap\_ht\_adj=3}}\newline
+, \colorbox{light-gray}{\texttt{md\_cap\_ht\_adj=-4}}\newline
+
+\par\ifnum\value{WF@wrappedlines}>1\relax
+\vspace*{\dimexpr\value{WF@wrappedlines}\baselineskip-\baselineskip\relax}
+\fi\WFclear
+
+\section{Special considerations for floating images in LaTeX/pdf
+documents}\label{using-wrapfig}
+
+\subsection{Include these packages}\label{include-these-packages}
+
+For Pandoc conversion into LaTeX and PDF, the template must provide the
+required image-layout packages. The supplied templates include
+\colorbox{light-gray}{\texttt{wrapfig}}\newline
+, \colorbox{light-gray}{\texttt{adjustbox}}\newline
+, and \colorbox{light-gray}{\texttt{needspace}}\newline
+; custom templates should provide them too.
+
+\colorbox{light-gray}{\texttt{\textbackslash{}usepackage\{layouts\}}}\newline
+allows calculating width relative to LaTeX/pdf page width
+
+\colorbox{light-gray}{\texttt{\textbackslash{}usepackage\{wrapfig\}}}\newline
+enables text wrap-around of figures
+
+\colorbox{light-gray}{\texttt{\textbackslash{}usepackage[export]\{adjustbox\}}}\newline
+must include to enable additional positioning
+
+\colorbox{light-gray}{\texttt{\textbackslash{}usepackage\{needspace\}}}\newline
+to enable orphan protection
+
+The following template versions are included on this site for Pandoc
+conversion into LaTeX/PDF documents. If you use
+\colorbox{light-gray}{\texttt{layouts}}\newline
+commands in a custom document, ensure that package is loaded as well:
+
+\begin{itemize}
+\tightlist
+\item
+  default.latex --- The default LaTeX template by Pandoc author John
+  MacFarlane, to which I added those statements.
+\item
+  eisvogel.latex --- The LaTeX template by Pascal Wagler, based upon
+  template by Pandoc author John MacFarlane. This is a superb LaTeX
+  template I prefer for its expanded capabilities.
+\end{itemize}
+
+\subsection{Issues in LaTeX/pdf
+documents}\label{issues-in-latexpdf-documents}
+
+There are some known issues when floating images (with text wrap) for
+pdf and LaTeX documents that may elicit every disease known to medical
+science. Factors such as image location, caption length and proximity to
+a table can cause problems. Ensure you review the caveats and hints
+below if you plan to output to PDF/LaTeX.
+
+\subsubsection{Coordinated PDF layout}\label{coordinated-pdf-layout}
+
+Coordinated layout is the default. You can state the choice explicitly
+in top-level YAML:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{pdf\_image\_layout}\KeywordTok{:}\AttributeTok{ coordinated}
+\end{Highlighting}
+\end{Shaded}
+
+A \textbf{managed image} is a top-level paragraph's first inline
+element, configured as
+\colorbox{light-gray}{\texttt{float-left}}\newline
+or \colorbox{light-gray}{\texttt{float-right}}\newline
+, and the only wrapped-image candidate in that paragraph. Ordinary
+standalone captioned images represented as simple Pandoc figures can
+also qualify. Inline icons are excluded.
+
+For these images, the filter:
+
+\begin{itemize}
+\tightlist
+\item
+  Measures the image and caption and reserves space for them, nearby
+  body text, and consecutive headings immediately before the image.
+\item
+  Uses a nonmoving wrap and closes unfinished wraps before headings,
+  lists, tables, another wrapped image, and other incompatible blocks.
+\item
+  Falls back to a scaled, nonwrapped image when the measured image and
+  reserved space cannot fit on a page.
+\item
+  Uses ragged-bottom pages to avoid stretching vertical gaps merely to
+  fill the page.
+\end{itemize}
+
+Images inside lists or tables, paragraphs containing multiple wrapped
+images, and more complex figure structures are not managed by this pass.
+They retain the existing image-layout path. Coordinated mode is not a
+guarantee of perfect layout; review the final PDF, especially near page
+breaks.
+
+\subsubsection{Migrating an existing
+document}\label{migrating-an-existing-document}
+
+Start with coordinated mode and keep your image widths, captions, and
+alignment settings. For managed images,
+\colorbox{light-gray}{\texttt{close\_frame}}\newline
+, \colorbox{light-gray}{\texttt{adjust\_frame\_ht}}\newline
+, and \colorbox{light-gray}{\texttt{pdf\_anchor\_strict}}\newline
+no longer control the resulting layout. Those options can still matter
+for unmanaged images, so do not remove them indiscriminately.
+
+The standalone filter reserves space for preceding headings without
+needing \colorbox{light-gray}{\texttt{keep\_with\_next}}\newline
+. In the HOA application, the separate heading filter recognizes the
+internal \colorbox{light-gray}{\texttt{hoa-pdf-image-reserved}}\newline
+class and omits its duplicate reservation. Other heading filters may
+need equivalent coordination; this repository does not include that
+application-specific filter.
+
+To compare against the earlier behavior, select:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{pdf\_image\_layout}\KeywordTok{:}\AttributeTok{ legacy}
+\end{Highlighting}
+\end{Shaded}
+
+This switches off coordinated layout for PDF/LaTeX only. It does not
+undo the SVG, cross-reference, or code-handling fixes.
+
+\subsubsection{Legacy and unmanaged-image
+adjustments}\label{legacy-and-unmanaged-image-adjustments}
+
+For an image still using the legacy path, first try changing its width
+or moving it away from a difficult page boundary. If the wrap extends
+too far or ends too early, try a small relative line adjustment:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AlertTok{![My caption](my{-}image.jpg)}\NormalTok{\{position=float{-}right width=40\% pdf.adjust\_frame\_ht={-}2\}}
+\end{Highlighting}
+\end{Shaded}
+
+With an estimated wrap height,
+\colorbox{light-gray}{\texttt{-2}}\newline
+removes two lines and \colorbox{light-gray}{\texttt{1}}\newline
+adds one line; these are not total image heights.
+\colorbox{light-gray}{\texttt{close\_frame=true}}\newline
+inserts stretchable space and may create large blank areas, so it should
+not be used as a general fix for wrapping.
+
+\subsubsection{Avoiding issues}\label{avoiding-issues}
+
+\paragraph{Use percentage for image
+width}\label{use-percentage-for-image-width}
+
+The fewest issues should be encountered by using percentage
+(``\colorbox{light-gray}{\texttt{\%}}\newline
+'') rather than indicating image width using ``in'', ``cm'', ``mm'', or
+``px''. For example:
+
+\colorbox{light-gray}{\texttt{width=40\%}}\newline
+
+\paragraph{Avoid placing floated images too close
+together}\label{avoid-placing-floated-images-too-close-together}
+
+In legacy mode or for unmanaged images, LaTeX may move a float near a
+page boundary and cause overlap with another image. Coordinated mode
+clears a previous wrap before starting the next managed image, but
+closely spaced images still deserve a visual check.
+
+\paragraph{Don't place images by
+tables}\label{dont-place-images-by-tables}
+
+LaTeX seems to get confused if it finds a floated image where any part
+of a table may wrap around it. Better keep tables and images apart.
+
+A wrapped image that causes text from a table to float around it may
+cause a margin below it to change. Move or resize the image to ensure
+its bottom does not extend into a table.
+
+\paragraph{Review headings near floated
+images}\label{review-headings-near-floated-images}
+
+Coordinated mode reserves preceding headings and clears wraps before
+following headings. Legacy and unmanaged images do not receive those
+protections; move or resize them when a heading separates from its text.
+
+\paragraph{\texorpdfstring{Don't override the \emph{pdf-anchor-strict}
+default}{Don't override the pdf-anchor-strict default}}\label{dont-override-the-pdf-anchor-strict-default}
+
+For legacy and unmanaged images, \emph{pdf\_anchor\_strict} defaults to
+\emph{false}, allowing LaTeX to move a float to fit the page. Strict
+anchoring can cause margin collisions. Managed images use coordinated
+placement instead and ignore this setting.
+
+\subsubsection{\texorpdfstring{Use the format-specific
+\emph{`\colorbox{light-gray}{\texttt{pdf.}}\newline
+'} prefix for PDF/LaTeX image
+parameters}{Use the format-specific `\,' prefix for PDF/LaTeX image parameters}}\label{use-the-format-specific-pdf.-prefix-for-pdflatex-image-parameters}
+
+For pdf and LaTeX documents, you'll want to make liberal use of the
+document type prefix \emph{`pdf.'} with your image parameters. This will
+cause the parameter value to override a default or specified value for a
+PDF/LaTeX image. For example, if you've specified a width of 50\% for a
+\emph{float-right} image but the pdf version extends below the bottom
+margin, you may be able to resolve the issue by specifying a different
+image width for PDF/LaTeX documents, like this:
+
+\colorbox{light-gray}{\texttt{![My caption](my-image.jpg)\{position=float-right width=50\% }}\newline
+\colorbox{light-gray}{\texttt{pdf.width=35\% cap\_label="My Figure"\}}}\newline
+
+This should cause the image to appear at 35\% width for a pdf or LaTeX
+doc format, while it will appear at 50\% width for any other doc format.
+
+Alternatively, you may elect not to float the image in a PDF/LaTeX doc
+with the position parameter like this:
+
+\colorbox{light-gray}{\texttt{![My caption](my-image.jpg)\{position=float-right pdf.position=center }}\newline
+\colorbox{light-gray}{\texttt{width=40\% cap\_label="My Figure"\}}}\newline
+
+The \colorbox{light-gray}{\texttt{prefix}}\newline
+modifier can be a powerful means of adjusting images that appear
+problematic in pdf (or other) formats.
+
+\paragraph{I hope you find some of this useful. I welcome any
+corrections, feedback and
+suggestions!}\label{i-hope-you-find-some-of-this-useful.-i-welcome-any-corrections-feedback-and-suggestions}
+
+George
+
+\end{document}
